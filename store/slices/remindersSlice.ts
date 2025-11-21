@@ -1,0 +1,267 @@
+import { createSlice, createAsyncThunk, createSelector } from '@reduxjs/toolkit';
+import { Reminder, CreateReminderDTO, UpdateReminderDTO } from '@/types';
+import type { RootState } from '../index';
+
+// Import mock data for initial state
+import mockData from '@/data/data.json';
+
+interface RemindersState {
+  byId: Record<string, Reminder>;
+  allIds: string[];
+  status: 'idle' | 'loading' | 'succeeded' | 'failed';
+  error: string | null;
+}
+
+// Initialize state from mock data
+const initialReminders = mockData.reminders as Reminder[];
+const initialState: RemindersState = {
+  byId: initialReminders.reduce((acc, reminder) => {
+    acc[reminder.id] = reminder;
+    return acc;
+  }, {} as Record<string, Reminder>),
+  allIds: initialReminders.map(r => r.id),
+  status: 'idle',
+  error: null,
+};
+
+// Async thunks
+export const loadReminders = createAsyncThunk(
+  'reminders/load',
+  async (_, { rejectWithValue }) => {
+    try {
+      // TODO: Replace with AsyncStorage or API call
+      return mockData.reminders as Reminder[];
+    } catch (error) {
+      return rejectWithValue('Failed to load reminders');
+    }
+  }
+);
+
+export const createReminder = createAsyncThunk(
+  'reminders/create',
+  async (reminderData: CreateReminderDTO, { rejectWithValue }) => {
+    try {
+      const newReminder: Reminder = {
+        ...reminderData,
+        id: `rem_${Date.now()}`,
+        isEnabled: reminderData.isEnabled ?? true,
+        createdAt: new Date().toISOString(),
+      };
+      // TODO: Save to AsyncStorage
+      return newReminder;
+    } catch (error) {
+      return rejectWithValue('Failed to create reminder');
+    }
+  }
+);
+
+export const updateReminder = createAsyncThunk(
+  'reminders/update',
+  async (reminderData: UpdateReminderDTO, { getState, rejectWithValue }) => {
+    try {
+      const state = getState() as RootState;
+      const existingReminder = state.reminders.byId[reminderData.id];
+
+      if (!existingReminder) {
+        return rejectWithValue('Reminder not found');
+      }
+
+      const updatedReminder: Reminder = {
+        ...existingReminder,
+        ...reminderData,
+      };
+      // TODO: Save to AsyncStorage
+      return updatedReminder;
+    } catch (error) {
+      return rejectWithValue('Failed to update reminder');
+    }
+  }
+);
+
+export const deleteReminder = createAsyncThunk(
+  'reminders/delete',
+  async (reminderId: string, { rejectWithValue }) => {
+    try {
+      // TODO: Delete from AsyncStorage
+      return reminderId;
+    } catch (error) {
+      return rejectWithValue('Failed to delete reminder');
+    }
+  }
+);
+
+export const toggleReminder = createAsyncThunk(
+  'reminders/toggle',
+  async (reminderId: string, { getState, rejectWithValue }) => {
+    try {
+      const state = getState() as RootState;
+      const reminder = state.reminders.byId[reminderId];
+
+      if (!reminder) {
+        return rejectWithValue('Reminder not found');
+      }
+
+      const updatedReminder: Reminder = {
+        ...reminder,
+        isEnabled: !reminder.isEnabled,
+      };
+      // TODO: Save to AsyncStorage
+      return updatedReminder;
+    } catch (error) {
+      return rejectWithValue('Failed to toggle reminder');
+    }
+  }
+);
+
+const remindersSlice = createSlice({
+  name: 'reminders',
+  initialState,
+  reducers: {
+    clearError: (state) => {
+      state.error = null;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      // Load reminders
+      .addCase(loadReminders.pending, (state) => {
+        state.status = 'loading';
+        state.error = null;
+      })
+      .addCase(loadReminders.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        state.byId = {};
+        state.allIds = [];
+        action.payload.forEach(reminder => {
+          state.byId[reminder.id] = reminder;
+          state.allIds.push(reminder.id);
+        });
+      })
+      .addCase(loadReminders.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload as string;
+      })
+      // Create reminder
+      .addCase(createReminder.pending, (state) => {
+        state.status = 'loading';
+        state.error = null;
+      })
+      .addCase(createReminder.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        const reminder = action.payload;
+        state.byId[reminder.id] = reminder;
+        state.allIds.push(reminder.id);
+      })
+      .addCase(createReminder.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload as string;
+      })
+      // Update reminder
+      .addCase(updateReminder.pending, (state) => {
+        state.status = 'loading';
+        state.error = null;
+      })
+      .addCase(updateReminder.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        const reminder = action.payload;
+        state.byId[reminder.id] = reminder;
+      })
+      .addCase(updateReminder.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload as string;
+      })
+      // Delete reminder
+      .addCase(deleteReminder.pending, (state) => {
+        state.status = 'loading';
+        state.error = null;
+      })
+      .addCase(deleteReminder.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        const reminderId = action.payload;
+        delete state.byId[reminderId];
+        state.allIds = state.allIds.filter(id => id !== reminderId);
+      })
+      .addCase(deleteReminder.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload as string;
+      })
+      // Toggle reminder
+      .addCase(toggleReminder.fulfilled, (state, action) => {
+        const reminder = action.payload;
+        state.byId[reminder.id] = reminder;
+      });
+  },
+});
+
+export const { clearError } = remindersSlice.actions;
+
+// Selectors
+const selectRemindersState = (state: RootState) => state.reminders;
+
+export const selectRemindersById = createSelector(
+  [selectRemindersState],
+  (reminders) => reminders.byId
+);
+
+export const selectAllReminderIds = createSelector(
+  [selectRemindersState],
+  (reminders) => reminders.allIds
+);
+
+export const selectAllReminders = createSelector(
+  [selectRemindersById, selectAllReminderIds],
+  (byId, allIds) => allIds.map(id => byId[id])
+);
+
+export const selectReminderById = createSelector(
+  [selectRemindersById, (_: RootState, reminderId: string) => reminderId],
+  (byId, reminderId) => byId[reminderId]
+);
+
+export const selectRemindersByPolicyId = createSelector(
+  [selectAllReminders, (_: RootState, policyId: string) => policyId],
+  (reminders, policyId) => reminders.filter(r => r.policyId === policyId)
+);
+
+export const selectEnabledReminders = createSelector(
+  [selectAllReminders],
+  (reminders) => reminders.filter(r => r.isEnabled)
+);
+
+export const selectSortedReminders = createSelector(
+  [selectAllReminders],
+  (reminders) =>
+    [...reminders].sort((a, b) =>
+      new Date(a.date).getTime() - new Date(b.date).getTime()
+    )
+);
+
+export const selectUpcomingReminders = createSelector(
+  [selectSortedReminders],
+  (reminders) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return reminders.filter(r => new Date(r.date) >= today && r.isEnabled);
+  }
+);
+
+export const selectOverdueReminders = createSelector(
+  [selectSortedReminders],
+  (reminders) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return reminders.filter(r => new Date(r.date) < today && r.isEnabled);
+  }
+);
+
+export const selectRemindersStatus = createSelector(
+  [selectRemindersState],
+  (reminders) => reminders.status
+);
+
+export const selectRemindersError = createSelector(
+  [selectRemindersState],
+  (reminders) => reminders.error
+);
+
+export default remindersSlice.reducer;

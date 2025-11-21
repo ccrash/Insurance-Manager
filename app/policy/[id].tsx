@@ -1,0 +1,110 @@
+import { Link, router, useLocalSearchParams } from 'expo-router'
+import { Pressable, ScrollView, Text, View } from 'react-native'
+
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { selectDocumentsByPolicyId } from '@/store/slices/documentsSlice'
+import { deletePolicy, selectPolicyById } from '@/store/slices/policiesSlice'
+import { selectRemindersByPolicyId } from '@/store/slices/remindersSlice'
+
+import { ListWithHeader } from '@/components/atoms/list_with_header'
+import { PolicyType } from '@/components/atoms/policyType'
+import { DocumentCard } from '@/components/cards/document'
+import { ReminderCardSmall } from '@/components/cards/reminder_small'
+
+export default function PolicyDetailsScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const dispatch = useAppDispatch()
+
+  const policy = useAppSelector((state) => selectPolicyById(state, id || ''))
+  const documents = useAppSelector((state) => selectDocumentsByPolicyId(state, id || ''))
+  const reminders = useAppSelector((state) => selectRemindersByPolicyId(state, id || ''))
+
+  if (!policy) {
+    return (
+      <View className="flex-1 bg-background dark:bg-background-dark justify-center items-center">
+        <Text className="text-text dark:text-white">Policy not found</Text>
+      </View>
+    )
+  }
+
+  return (
+    <View className="flex-1 bg-background dark:bg-background-dark">
+      <ScrollView contentContainerStyle={{ padding: 16 }}>
+        {/* Header */}
+        <View className="items-center mb-6">
+          <PolicyType type={policy.type} />
+          <Text className="text-3xl font-bold text-text dark:text-white">{policy.provider}</Text>
+          <Text className="text-sm text-text-secondary dark:text-text-secondary-dark mt-1">{policy.policyNumber}</Text>
+        </View>
+
+        {/* Details */}
+        <View className="mb-6">
+          <Text className="text-xl font-bold text-text dark:text-white mb-3">Policy Details</Text>
+
+          <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+            <Text className="text-text-secondary dark:text-text-secondary-dark">Start Date</Text>
+            <Text className="text-text dark:text-white">{new Date(policy.startDate).toLocaleDateString()}</Text>
+          </View>
+
+          <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+            <Text className="text-text-secondary dark:text-text-secondary-dark">End Date</Text>
+            <Text className="text-text dark:text-white">{new Date(policy.endDate).toLocaleDateString()}</Text>
+          </View>
+
+          <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+            <Text className="text-text-secondary dark:text-text-secondary-dark">Premium</Text>
+            <Text className="font-semibold text-text dark:text-white">£{policy.premium.toFixed(2)}/year</Text>
+          </View>
+
+          <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+            <Text className="text-text-secondary dark:text-text-secondary-dark">Excess</Text>
+            <Text className="text-text dark:text-white">£{policy.coverage.excess}</Text>
+          </View>
+        </View>
+
+        {/* Documents */}
+        <ListWithHeader
+          title="Documents"
+          count={documents.length}
+          addHref={`/document/add?policyId=${id}`}
+          emptyMessage="No documents uploaded"
+        >
+          {documents.map(doc => (
+            <DocumentCard key={doc.id} document={doc} />
+          ))}
+        </ListWithHeader>
+
+        {/* Reminders */}
+        <ListWithHeader
+          title="Reminders"
+          count={reminders.length}
+          addHref={`/reminder/add?policyId=${id}`}
+          emptyMessage="No reminders set"
+        >
+          {reminders.map(reminder => (
+            <ReminderCardSmall key={reminder.id} reminder={reminder} />
+          ))}
+        </ListWithHeader>
+
+        {/* Actions */}
+        <View className="gap-3 mt-4">
+          <Link href={`/policy/edit/${id}`} asChild>
+            <Pressable className="bg-primary dark:bg-primary-dark p-4 rounded-lg items-center">
+              <Text className="text-white font-semibold text-base">Edit Policy</Text>
+            </Pressable>
+          </Link>
+
+          <Pressable
+            className="bg-white dark:bg-surface-dark p-4 rounded-lg items-center border border-danger"
+            onPress={() => {
+              dispatch(deletePolicy(id || ''));
+              router.back();
+            }}
+          >
+            <Text className="text-danger font-semibold text-base">Delete Policy</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </View>
+  )
+}
