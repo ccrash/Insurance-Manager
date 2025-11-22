@@ -45,3 +45,4 @@ app-example
 # Claude AI
 *.claude-settings.json
 CLAUDE.md
+CLOUD_SYNC_SETUP.md

@@ -6,12 +6,14 @@ import DateTimePicker from '@react-native-community/datetimepicker'
 import { ReminderType } from '@/types'
 import { useAppDispatch } from '@/store/hooks'
 import { createReminder } from '@/store/slices/remindersSlice'
+import { useCloudSync } from '@/hooks/useCloudSync'
 
 const REMINDER_TYPES: ReminderType[] = ['renewal', 'mot', 'tax', 'service', 'custom']
 
 export default function AddReminderScreen() {
   const { policyId } = useLocalSearchParams<{ policyId: string }>()
   const dispatch = useAppDispatch()
+  const { syncAfterSave } = useCloudSync()
 
   const [title, setTitle] = useState('')
   const [type, setType] = useState<ReminderType>('renewal')
@@ -26,7 +28,7 @@ export default function AddReminderScreen() {
     }
 
     try {
-      await dispatch(
+      const result = await dispatch(
         createReminder({
           policyId: policyId || '',
           title: title.trim(),
@@ -37,6 +39,7 @@ export default function AddReminderScreen() {
         })
       ).unwrap()
 
+      await syncAfterSave('reminder', result)
       router.back()
     } catch (error) {
       Alert.alert('Error', 'Failed to create reminder')

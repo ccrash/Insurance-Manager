@@ -6,12 +6,14 @@ import DateTimePicker from '@react-native-community/datetimepicker'
 import { ReminderType } from '@/types'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { selectReminderById, updateReminder } from '@/store/slices/remindersSlice'
+import { useCloudSync } from '@/hooks/useCloudSync'
 
 const REMINDER_TYPES: ReminderType[] = ['renewal', 'mot', 'tax', 'service', 'custom']
 
 export default function EditReminderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const dispatch = useAppDispatch()
+  const { syncAfterSave } = useCloudSync()
 
   const reminder = useAppSelector((state) => selectReminderById(state, id || ''))
 
@@ -45,16 +47,16 @@ export default function EditReminderScreen() {
     }
 
     try {
-      await dispatch(
-        updateReminder({
-          id: id || '',
-          title: title.trim(),
-          type,
-          date: date.toISOString(),
-          note: note.trim() || undefined,
-        })
-      ).unwrap()
+      const updatedReminder = {
+        id: id || '',
+        title: title.trim(),
+        type,
+        date: date.toISOString(),
+        note: note.trim() || undefined,
+      }
 
+      await dispatch(updateReminder(updatedReminder)).unwrap()
+      await syncAfterSave('reminder', { ...reminder, ...updatedReminder })
       router.back()
     } catch (error) {
       Alert.alert('Error', 'Failed to update reminder')

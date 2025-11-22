@@ -7,6 +7,7 @@ import { File, Paths } from 'expo-file-system';
 import { DocumentType } from '@/types';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectDocumentById, updateDocument } from '@/store/slices/documentsSlice';
+import { useCloudSync } from '@/hooks/useCloudSync';
 
 const DOCUMENT_TYPES: DocumentType[] = [
   'certificate',
@@ -21,6 +22,7 @@ const DOCUMENT_TYPES: DocumentType[] = [
 export default function EditDocumentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const dispatch = useAppDispatch();
+  const { syncAfterSave } = useCloudSync();
 
   const document = useAppSelector((state) => selectDocumentById(state, id || ''));
 
@@ -144,7 +146,7 @@ export default function EditDocumentScreen() {
       }
 
       // Dispatch action to update document
-      await dispatch(
+      const result = await dispatch(
         updateDocument({
           id: id || '',
           name: name.trim(),
@@ -155,6 +157,7 @@ export default function EditDocumentScreen() {
         })
       ).unwrap();
 
+      await syncAfterSave('document', { ...document, ...result });
       router.back();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to save document. Please try again.';

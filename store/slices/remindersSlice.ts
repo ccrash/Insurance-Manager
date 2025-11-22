@@ -1,9 +1,10 @@
-import { createSlice, createAsyncThunk, createSelector } from '@reduxjs/toolkit';
-import { Reminder, CreateReminderDTO, UpdateReminderDTO } from '@/types';
+import { CreateReminderDTO, Reminder, UpdateReminderDTO } from '@/types';
+import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit';
 import type { RootState } from '../index';
 
 // Import mock data for initial state
 import mockData from '@/data/data.json';
+import { PURGE } from 'redux-persist';
 
 interface RemindersState {
   byId: Record<string, Reminder>;
@@ -13,7 +14,7 @@ interface RemindersState {
 }
 
 // Initialize state from mock data
-const initialReminders = mockData.reminders as Reminder[];
+const initialReminders = [] as Reminder[];
 const initialState: RemindersState = {
   byId: initialReminders.reduce((acc, reminder) => {
     acc[reminder.id] = reminder;
@@ -123,6 +124,9 @@ const remindersSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(PURGE, () => {
+        return initialState;
+      })
       // Load reminders
       .addCase(loadReminders.pending, (state) => {
         state.status = 'loading';

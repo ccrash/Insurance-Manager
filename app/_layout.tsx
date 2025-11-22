@@ -14,6 +14,7 @@ import { selectColorScheme } from '@/store/slices/uiSlice'
 import { useColorScheme } from 'nativewind'
 import { useEffect } from 'react'
 import { useColorScheme as useSystemColorScheme } from 'react-native'
+import { syncManager } from '@/utils/syncManager'
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',
@@ -34,6 +35,15 @@ function AppContent() {
   useEffect(() => {
     setColorScheme(effectiveColorScheme)
   }, [effectiveColorScheme, setColorScheme])
+
+  // Initialize sync manager on app start
+  useEffect(() => {
+    syncManager.initialize()
+
+    return () => {
+      syncManager.cleanup()
+    }
+  }, [])
 
   return (
     <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>

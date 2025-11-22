@@ -1,6 +1,7 @@
 import { CreateDocumentDTO, Document } from '@/types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit';
+import { PURGE } from 'redux-persist';
 import type { RootState } from '../index';
 
 // Import mock data for initial state
@@ -14,7 +15,7 @@ interface DocumentsState {
 }
 
 // Initialize state from mock data
-const initialDocuments = mockData.documents as Document[];
+const initialDocuments = [] as Document[];
 const initialState: DocumentsState = {
   byId: initialDocuments.reduce((acc, doc) => {
     acc[doc.id] = doc;
@@ -133,6 +134,9 @@ const documentsSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(PURGE, () => {
+        return initialState;
+      })
       // Load documents
       .addCase(loadDocuments.pending, (state) => {
         state.status = 'loading';

@@ -1,5 +1,6 @@
-import { createSlice, createAsyncThunk, createSelector, PayloadAction } from '@reduxjs/toolkit';
-import { InsurancePolicy, CreatePolicyDTO, UpdatePolicyDTO, InsuranceType } from '@/types';
+import { CreatePolicyDTO, InsurancePolicy, InsuranceType, UpdatePolicyDTO } from '@/types';
+import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit';
+import { PURGE } from 'redux-persist';
 import type { RootState } from '../index';
 
 // Import mock data for initial state
@@ -13,7 +14,7 @@ interface PoliciesState {
 }
 
 // Initialize state from mock data
-const initialPolicies = mockData.policies as InsurancePolicy[];
+const initialPolicies = [] as InsurancePolicy[];
 const initialState: PoliciesState = {
   byId: initialPolicies.reduce((acc, policy) => {
     acc[policy.id] = policy;
@@ -100,6 +101,9 @@ const policiesSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(PURGE, () => {
+        return initialState;
+      })
       // Load policies
       .addCase(loadPolicies.pending, (state) => {
         state.status = 'loading';

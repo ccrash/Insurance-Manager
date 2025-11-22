@@ -7,6 +7,7 @@ import { Alert, Image, Pressable, ScrollView, Text, TextInput, View } from 'reac
 import { useAppDispatch } from '@/store/hooks';
 import { createDocument } from '@/store/slices/documentsSlice';
 import { DocumentType } from '@/types';
+import { useCloudSync } from '@/hooks/useCloudSync';
 
 const DOCUMENT_TYPES: DocumentType[] = [
   'certificate',
@@ -21,6 +22,7 @@ const DOCUMENT_TYPES: DocumentType[] = [
 export default function AddDocumentScreen() {
   const { policyId } = useLocalSearchParams<{ policyId: string }>();
   const dispatch = useAppDispatch();
+  const { syncAfterSave } = useCloudSync();
 
   const [name, setName] = useState('');
   const [type, setType] = useState<DocumentType>('certificate');
@@ -105,7 +107,7 @@ export default function AddDocumentScreen() {
       sourceFile.copy(destinationFile);
 
       // Dispatch action to create document
-      await dispatch(
+      const result = await dispatch(
         createDocument({
           policyId: policyId || '',
           name: name.trim(),
@@ -116,6 +118,7 @@ export default function AddDocumentScreen() {
         })
       ).unwrap();
 
+      await syncAfterSave('document', result);
       router.back();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to save document. Please try again.';

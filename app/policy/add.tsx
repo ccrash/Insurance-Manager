@@ -5,18 +5,20 @@ import { useState } from 'react';
 import { useAppDispatch } from '@/store/hooks';
 import { createPolicy } from '@/store/slices/policiesSlice';
 import { InsuranceType, CreatePolicyDTO } from '@/types';
+import { useCloudSync } from '@/hooks/useCloudSync';
 
 const INSURANCE_TYPES: InsuranceType[] = ['car', 'van', 'motorbike', 'house'];
 
 export default function AddPolicyScreen() {
   const dispatch = useAppDispatch();
+  const { syncAfterSave } = useCloudSync();
 
   const [type, setType] = useState<InsuranceType>('car');
   const [provider, setProvider] = useState('');
   const [policyNumber, setPolicyNumber] = useState('');
   const [premium, setPremium] = useState('');
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const today = new Date();
     const nextYear = new Date(today);
     nextYear.setFullYear(nextYear.getFullYear() + 1);
@@ -35,7 +37,8 @@ export default function AddPolicyScreen() {
       },
     };
 
-    dispatch(createPolicy(policyData));
+    const result = await dispatch(createPolicy(policyData)).unwrap();
+    await syncAfterSave('policy', result);
     router.back();
   };
 

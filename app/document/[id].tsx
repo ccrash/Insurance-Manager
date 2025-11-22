@@ -4,10 +4,12 @@ import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { deleteDocument, selectDocumentById } from '@/store/slices/documentsSlice';
 import { selectPolicyById } from '@/store/slices/policiesSlice';
+import { useCloudSync } from '@/hooks/useCloudSync';
 
 export default function DocumentDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const dispatch = useAppDispatch();
+  const { syncAfterDelete } = useCloudSync();
 
   const document = useAppSelector((state) => selectDocumentById(state, id || ''));
   const policy = useAppSelector((state) =>
@@ -29,6 +31,7 @@ export default function DocumentDetailsScreen() {
           onPress: async () => {
             try {
               await dispatch(deleteDocument(id || '')).unwrap();
+              await syncAfterDelete('document', id || '');
               router.back();
             } catch (error) {
               Alert.alert('Error', 'Failed to delete document');

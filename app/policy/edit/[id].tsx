@@ -5,12 +5,14 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectPolicyById, updatePolicy } from '@/store/slices/policiesSlice';
 import { InsuranceType } from '@/types';
+import { useCloudSync } from '@/hooks/useCloudSync';
 
 const INSURANCE_TYPES: InsuranceType[] = ['car', 'van', 'motorbike', 'house'];
 
 export default function EditPolicyScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const dispatch = useAppDispatch();
+  const { syncAfterSave } = useCloudSync();
 
   const policy = useAppSelector((state) => selectPolicyById(state, id || ''));
 
@@ -19,15 +21,18 @@ export default function EditPolicyScreen() {
   const [policyNumber, setPolicyNumber] = useState(policy?.policyNumber || '');
   const [premium, setPremium] = useState(policy?.premium?.toString() || '');
 
-  const handleSave = () => {
-    dispatch(updatePolicy({
+  const handleSave = async () => {
+    const updatedPolicy = {
       id: id || '',
       type,
       provider,
       policyNumber,
       premium: parseFloat(premium) || 0,
-    }));
-    router.back()
+    };
+
+    await dispatch(updatePolicy(updatedPolicy)).unwrap();
+    await syncAfterSave('policy', { ...policy, ...updatedPolicy });
+    router.back();
   }
 
   if (!policy) {
