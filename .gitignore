@@ -42,6 +42,9 @@ app-example
 /ios
 /android
 
+# Jest coverage
+coverage/
+
 # Claude AI
 *.claude-settings.json
 CLAUDE.md

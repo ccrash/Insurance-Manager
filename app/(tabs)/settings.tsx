@@ -1,21 +1,22 @@
-import { View, Pressable, Switch, Text, ScrollView, ActivityIndicator, Alert } from 'react-native'
-import { useState, useEffect } from 'react'
 import { Ionicons } from '@expo/vector-icons'
-import { useColorScheme } from 'nativewind'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { useColorScheme } from 'nativewind'
+import { useEffect, useState } from 'react'
+import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native'
 
+import { persistor } from '@/store'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { selectColorScheme, setColorScheme, type ColorScheme } from '@/store/slices/uiSlice'
 import {
-  toggleCloudSync,
   loadSyncSettings,
   selectIsCloudSyncEnabled,
   selectIsSyncing,
   selectLastSyncTime,
-  selectSyncError
+  selectSyncError,
+  toggleCloudSync
 } from '@/store/slices/syncSlice'
+import { selectColorScheme, setColorScheme, type ColorScheme } from '@/store/slices/uiSlice'
+import { formatLastSyncTime } from '@/utils/date'
 import { syncManager } from '@/utils/syncManager'
-import { persistor } from '@/store'
 
 export default function SettingsScreen() {
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
@@ -134,21 +135,6 @@ export default function SettingsScreen() {
       ]
     )
   }
-
-  const formatLastSyncTime = (timestamp: number | null) => {
-    if (!timestamp) return 'Never';
-
-    const now = Date.now();
-    const diff = now - timestamp;
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(minutes / 60);
-    const days = Math.floor(hours / 24);
-
-    if (minutes < 1) return 'Just now';
-    if (minutes < 60) return `${minutes}m ago`;
-    if (hours < 24) return `${hours}h ago`;
-    return `${days}d ago`;
-  };
 
   const themeOptions: { value: ColorScheme; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
     { value: 'system', label: 'System', icon: 'phone-portrait-outline' },

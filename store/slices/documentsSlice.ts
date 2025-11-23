@@ -5,7 +5,6 @@ import { PURGE } from 'redux-persist';
 import type { RootState } from '../index';
 
 // Import mock data for initial state
-import mockData from '@/data/data.json';
 
 interface DocumentsState {
   byId: Record<string, Document>;
@@ -37,8 +36,7 @@ export const loadDocuments = createAsyncThunk(
         return JSON.parse(storedDocuments) as Document[];
       }
       
-      // Fall back to mock data if nothing in storage
-      return mockData.documents as Document[];
+      return [] as Document[];
     } catch (error) {
       console.error('Failed to load documents:', error);
       return rejectWithValue('Failed to load documents');
