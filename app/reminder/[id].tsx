@@ -4,12 +4,11 @@ import { useLocalSearchParams, Link, router } from 'expo-router'
 import { useAppSelector, useAppDispatch } from '@/store/hooks'
 import { selectReminderById, deleteReminder, toggleReminder } from '@/store/slices/remindersSlice'
 import { selectPolicyById } from '@/store/slices/policiesSlice'
-import { useCloudSync } from '@/hooks/useCloudSync'
+import { cancelReminderNotification, scheduleReminderNotification } from '@/helpers/notifications'
 
 export default function ReminderDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const dispatch = useAppDispatch()
-  const { syncAfterDelete, syncAfterSave } = useCloudSync()
 
   const reminder = useAppSelector((state) => selectReminderById(state, id || ''))
   const policy = useAppSelector((state) =>
@@ -39,7 +38,7 @@ export default function ReminderDetailsScreen() {
           onPress: async () => {
             try {
               await dispatch(deleteReminder(id || '')).unwrap()
-              await syncAfterDelete('reminder', id || '')
+              await cancelReminderNotification(id || '')
               router.back()
             } catch (error) {
               Alert.alert('Error', 'Failed to delete reminder')
@@ -55,7 +54,11 @@ export default function ReminderDetailsScreen() {
       await dispatch(toggleReminder(id || '')).unwrap()
       // Get the updated reminder from state after toggle
       const updatedReminder = { ...reminder, isEnabled: !reminder.isEnabled }
-      await syncAfterSave('reminder', updatedReminder)
+      if (updatedReminder.isEnabled) {
+        await scheduleReminderNotification(updatedReminder)
+      } else {
+        await cancelReminderNotification(updatedReminder.id)
+      }
     } catch (error) {
       Alert.alert('Error', 'Failed to toggle reminder')
     }

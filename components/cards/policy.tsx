@@ -1,11 +1,11 @@
-import { Link } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
-import { PolicyType } from '../atoms/policyType';
+import { Link } from 'expo-router'
+import { Pressable, Text, View } from 'react-native'
+import { PolicyType } from '../atoms/policyType'
 
-import { InsurancePolicy } from '@/types';
+import { InsurancePolicy } from '@/types'
 
 interface PolicyCardProps {
-  policy: InsurancePolicy;
+  policy: InsurancePolicy
 }
 
 export function PolicyCard({ policy }: PolicyCardProps) {
@@ -31,5 +31,5 @@ export function PolicyCard({ policy }: PolicyCardProps) {
         </View>
       </Pressable>
     </Link>
-  );
+  )
 }

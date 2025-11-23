@@ -1,25 +1,23 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router'
+import { useState } from 'react'
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectPolicyById, updatePolicy } from '@/store/slices/policiesSlice';
-import { InsuranceType } from '@/types';
-import { useCloudSync } from '@/hooks/useCloudSync';
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { selectPolicyById, updatePolicy } from '@/store/slices/policiesSlice'
+import { InsuranceType } from '@/types'
 
-const INSURANCE_TYPES: InsuranceType[] = ['car', 'van', 'motorbike', 'house'];
+const INSURANCE_TYPES: InsuranceType[] = ['car', 'van', 'motorbike', 'house']
 
 export default function EditPolicyScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const dispatch = useAppDispatch();
-  const { syncAfterSave } = useCloudSync();
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const dispatch = useAppDispatch()
 
-  const policy = useAppSelector((state) => selectPolicyById(state, id || ''));
+  const policy = useAppSelector((state) => selectPolicyById(state, id || ''))
 
-  const [type, setType] = useState<InsuranceType>(policy?.type || 'car');
-  const [provider, setProvider] = useState(policy?.provider || '');
-  const [policyNumber, setPolicyNumber] = useState(policy?.policyNumber || '');
-  const [premium, setPremium] = useState(policy?.premium?.toString() || '');
+  const [type, setType] = useState<InsuranceType>(policy?.type || 'car')
+  const [provider, setProvider] = useState(policy?.provider || '')
+  const [policyNumber, setPolicyNumber] = useState(policy?.policyNumber || '')
+  const [premium, setPremium] = useState(policy?.premium?.toString() || '')
 
   const handleSave = async () => {
     const updatedPolicy = {
@@ -28,11 +26,10 @@ export default function EditPolicyScreen() {
       provider,
       policyNumber,
       premium: parseFloat(premium) || 0,
-    };
+    }
 
-    await dispatch(updatePolicy(updatedPolicy)).unwrap();
-    await syncAfterSave('policy', { ...policy, ...updatedPolicy });
-    router.back();
+    await dispatch(updatePolicy(updatedPolicy)).unwrap()
+    router.back()
   }
 
   if (!policy) {
@@ -40,7 +37,7 @@ export default function EditPolicyScreen() {
       <View className="flex-1 bg-background dark:bg-background-dark justify-center items-center">
         <Text className="text-text dark:text-white">Policy not found</Text>
       </View>
-    );
+    )
   }
 
   return (
@@ -134,5 +131,5 @@ export default function EditPolicyScreen() {
         </Pressable>
       </View>
     </View>
-  );
+  )
 }

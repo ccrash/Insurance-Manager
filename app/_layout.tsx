@@ -8,13 +8,13 @@ import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
 import '../global.css'
 
+import { syncManager } from '@/helpers/syncManager'
 import { persistor, store } from '@/store'
 import { useAppSelector } from '@/store/hooks'
 import { selectColorScheme } from '@/store/slices/uiSlice'
 import { useColorScheme } from 'nativewind'
 import { useEffect } from 'react'
 import { useColorScheme as useSystemColorScheme } from 'react-native'
-import { syncManager } from '@/utils/syncManager'
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',

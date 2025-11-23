@@ -1,12 +1,12 @@
-import { View, Text, FlatList, Pressable } from 'react-native';
-import { Link } from 'expo-router';
+import { Link } from 'expo-router'
+import { FlatList, Pressable, Text, View } from 'react-native'
 
-import { useAppSelector } from '@/store/hooks';
-import { selectAllPolicies } from '@/store/slices/policiesSlice';
-import { PolicyCard } from '@/components/cards/policy';
+import { PolicyCard } from '@/components/cards/policy'
+import { useAppSelector } from '@/store/hooks'
+import { selectAllPolicies } from '@/store/slices/policiesSlice'
 
 export default function DashboardScreen() {
-  const policies = useAppSelector(selectAllPolicies);
+  const policies = useAppSelector(selectAllPolicies)
 
   return (
     <View className="flex-1 bg-background dark:bg-background-dark">
@@ -38,5 +38,5 @@ export default function DashboardScreen() {
         </Pressable>
       </Link>
     </View>
-  );
+  )
 }

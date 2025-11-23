@@ -1,19 +1,18 @@
-import { View, ScrollView, Pressable, Text, TextInput, Alert, Platform } from 'react-native'
-import { useLocalSearchParams, router } from 'expo-router'
-import { useState, useEffect } from 'react'
 import DateTimePicker from '@react-native-community/datetimepicker'
+import { router, useLocalSearchParams } from 'expo-router'
+import { useEffect, useState } from 'react'
+import { Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 
-import { ReminderType } from '@/types'
+import { rescheduleReminderNotification } from '@/helpers/notifications'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { selectReminderById, updateReminder } from '@/store/slices/remindersSlice'
-import { useCloudSync } from '@/hooks/useCloudSync'
+import { ReminderType } from '@/types'
 
 const REMINDER_TYPES: ReminderType[] = ['renewal', 'mot', 'tax', 'service', 'custom']
 
 export default function EditReminderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const dispatch = useAppDispatch()
-  const { syncAfterSave } = useCloudSync()
 
   const reminder = useAppSelector((state) => selectReminderById(state, id || ''))
 
@@ -56,7 +55,7 @@ export default function EditReminderScreen() {
       }
 
       await dispatch(updateReminder(updatedReminder)).unwrap()
-      await syncAfterSave('reminder', { ...reminder, ...updatedReminder })
+      await rescheduleReminderNotification({ ...reminder, ...updatedReminder })
       router.back()
     } catch (error) {
       Alert.alert('Error', 'Failed to update reminder')
@@ -169,5 +168,5 @@ export default function EditReminderScreen() {
         </Pressable>
       </View>
     </View>
-  );
+  )
 }

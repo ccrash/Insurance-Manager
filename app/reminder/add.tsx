@@ -1,19 +1,18 @@
-import { View, ScrollView, Pressable, Text, TextInput, Alert, Platform } from 'react-native'
-import { useLocalSearchParams, router } from 'expo-router'
-import { useState } from 'react'
 import DateTimePicker from '@react-native-community/datetimepicker'
+import { router, useLocalSearchParams } from 'expo-router'
+import { useState } from 'react'
+import { Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 
-import { ReminderType } from '@/types'
+import { scheduleReminderNotification } from '@/helpers/notifications'
 import { useAppDispatch } from '@/store/hooks'
 import { createReminder } from '@/store/slices/remindersSlice'
-import { useCloudSync } from '@/hooks/useCloudSync'
+import { ReminderType } from '@/types'
 
 const REMINDER_TYPES: ReminderType[] = ['renewal', 'mot', 'tax', 'service', 'custom']
 
 export default function AddReminderScreen() {
   const { policyId } = useLocalSearchParams<{ policyId: string }>()
   const dispatch = useAppDispatch()
-  const { syncAfterSave } = useCloudSync()
 
   const [title, setTitle] = useState('')
   const [type, setType] = useState<ReminderType>('renewal')
@@ -39,7 +38,7 @@ export default function AddReminderScreen() {
         })
       ).unwrap()
 
-      await syncAfterSave('reminder', result)
+      await scheduleReminderNotification(result)
       router.back()
     } catch (error) {
       Alert.alert('Error', 'Failed to create reminder')
@@ -152,5 +151,5 @@ export default function AddReminderScreen() {
         </Pressable>
       </View>
     </View>
-  );
+  )
 }

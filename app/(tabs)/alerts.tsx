@@ -1,13 +1,13 @@
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native'
 
-import { ReminderCard } from '@/components/cards/reminder';
-import { useAppSelector } from '@/store/hooks';
-import { selectPoliciesById } from '@/store/slices/policiesSlice';
-import { selectSortedReminders } from '@/store/slices/remindersSlice';
+import { ReminderCard } from '@/components/cards/reminder'
+import { useAppSelector } from '@/store/hooks'
+import { selectPoliciesById } from '@/store/slices/policiesSlice'
+import { selectSortedReminders } from '@/store/slices/remindersSlice'
 
 export default function AlertsScreen() {
-  const sortedReminders = useAppSelector(selectSortedReminders);
-  const policiesById = useAppSelector(selectPoliciesById);
+  const sortedReminders = useAppSelector(selectSortedReminders)
+  const policiesById = useAppSelector(selectPoliciesById)
 
   return (
     <View className="flex-1 bg-background dark:bg-background-dark">
@@ -31,5 +31,5 @@ export default function AlertsScreen() {
         }
       />
     </View>
-  );
+  )
 }

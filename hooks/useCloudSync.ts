@@ -1,38 +1,51 @@
+import { syncManager } from '@/helpers/syncManager'
 import { useAppSelector } from '@/store/hooks'
-import { selectIsCloudSyncEnabled } from '@/store/slices/syncSlice'
-import { syncManager } from '@/utils/syncManager'
+import { selectIsCloudSyncEnabled, selectIsSyncing, selectLastSyncTime, selectSyncError } from '@/store/slices/syncSlice'
 
 /**
- * Simple hook for cloud sync
+ * Hook for cloud sync utilities
+ *
+ * NOTE: Sync is triggered automatically in Redux slices when data changes.
+ * This hook provides utilities for manual sync operations and status.
  */
 export function useCloudSync() {
   const isEnabled = useAppSelector(selectIsCloudSyncEnabled)
+  const isSyncing = useAppSelector(selectIsSyncing)
+  const lastSyncTime = useAppSelector(selectLastSyncTime)
+  const syncError = useAppSelector(selectSyncError)
 
   /**
-   * Sync after creating/updating an item
+   * Manually trigger sync for all pending items
    */
-  const syncAfterSave = async (
-    type: 'policy' | 'document' | 'reminder',
-    item: any
-  ) => {
-    if (!isEnabled) return
-    await syncManager.syncItem('update', type, item)
+  const manualSync = async () => {
+    if (!isEnabled) return { success: false, error: 'Cloud sync not enabled' }
+    return await syncManager.manualSync()
   }
 
   /**
-   * Sync after deleting an item
+   * Perform initial sync when enabling cloud sync
    */
-  const syncAfterDelete = async (
-    type: 'policy' | 'document' | 'reminder',
-    itemId: string
-  ) => {
-    if (!isEnabled) return
-    await syncManager.syncItem('delete', type, undefined, itemId)
+  const initialSync = async () => {
+    if (!isEnabled) return { success: false, error: 'Cloud sync not enabled' }
+    return await syncManager.initialSync()
+  }
+
+  /**
+   * Get count of pending items waiting to sync
+   */
+  const getPendingCount = () => {
+    return syncManager.getPendingCount()
   }
 
   return {
+    // Status
     isEnabled,
-    syncAfterSave,
-    syncAfterDelete
+    isSyncing,
+    lastSyncTime,
+    syncError,
+    // Actions
+    manualSync,
+    initialSync,
+    getPendingCount,
   }
 }

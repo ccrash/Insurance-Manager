@@ -1,13 +1,12 @@
-import { File, Paths } from 'expo-file-system';
-import * as ImagePicker from 'expo-image-picker';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { File, Paths } from 'expo-file-system'
+import * as ImagePicker from 'expo-image-picker'
+import { router, useLocalSearchParams } from 'expo-router'
+import { useState } from 'react'
+import { Alert, Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 
-import { useAppDispatch } from '@/store/hooks';
-import { createDocument } from '@/store/slices/documentsSlice';
-import { DocumentType } from '@/types';
-import { useCloudSync } from '@/hooks/useCloudSync';
+import { useAppDispatch } from '@/store/hooks'
+import { createDocument } from '@/store/slices/documentsSlice'
+import { DocumentType } from '@/types'
 
 const DOCUMENT_TYPES: DocumentType[] = [
   'certificate',
@@ -17,97 +16,96 @@ const DOCUMENT_TYPES: DocumentType[] = [
   'mot',
   'service',
   'other',
-];
+]
 
 export default function AddDocumentScreen() {
-  const { policyId } = useLocalSearchParams<{ policyId: string }>();
-  const dispatch = useAppDispatch();
-  const { syncAfterSave } = useCloudSync();
+  const { policyId } = useLocalSearchParams<{ policyId: string }>()
+  const dispatch = useAppDispatch()
 
-  const [name, setName] = useState('');
-  const [type, setType] = useState<DocumentType>('certificate');
-  const [imageUri, setImageUri] = useState<string | null>(null);
-  const [imageInfo, setImageInfo] = useState<{ mimeType: string; size: number } | null>(null);
+  const [name, setName] = useState('')
+  const [type, setType] = useState<DocumentType>('certificate')
+  const [imageUri, setImageUri] = useState<string | null>(null)
+  const [imageInfo, setImageInfo] = useState<{ mimeType: string, size: number } | null>(null)
 
   const requestPermissions = async () => {
-    const cameraPermission = await ImagePicker.requestCameraPermissionsAsync();
-    const mediaLibraryPermission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const cameraPermission = await ImagePicker.requestCameraPermissionsAsync()
+    const mediaLibraryPermission = await ImagePicker.requestMediaLibraryPermissionsAsync()
 
     if (cameraPermission.status !== 'granted' || mediaLibraryPermission.status !== 'granted') {
       Alert.alert(
         'Permissions Required',
         'Please grant camera and photo library permissions to upload documents.'
-      );
-      return false;
+      )
+      return false
     }
-    return true;
-  };
+    return true
+  }
 
   const pickImageFromGallery = async () => {
-    const hasPermissions = await requestPermissions();
-    if (!hasPermissions) return;
+    const hasPermissions = await requestPermissions()
+    if (!hasPermissions) return
 
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
       quality: 0.8,
-    });
+    })
 
     if (!result.canceled && result.assets[0]) {
-      const asset = result.assets[0];
-      setImageUri(asset.uri);
+      const asset = result.assets[0]
+      setImageUri(asset.uri)
 
       // Get file info from asset
       setImageInfo({
         mimeType: asset.mimeType || 'image/jpeg',
         size: asset.fileSize || 0,
-      });
+      })
     }
-  };
+  }
 
   const takePhoto = async () => {
-    const hasPermissions = await requestPermissions();
-    if (!hasPermissions) return;
+    const hasPermissions = await requestPermissions()
+    if (!hasPermissions) return
 
     const result = await ImagePicker.launchCameraAsync({
       allowsEditing: true,
       quality: 0.8,
-    });
+    })
 
     if (!result.canceled && result.assets[0]) {
-      const asset = result.assets[0];
-      setImageUri(asset.uri);
+      const asset = result.assets[0]
+      setImageUri(asset.uri)
 
       // Get file info from asset
       setImageInfo({
         mimeType: asset.mimeType || 'image/jpeg',
         size: asset.fileSize || 0,
-      });
+      })
     }
-  };
+  }
 
   const handleSave = async () => {
     if (!name.trim()) {
-      Alert.alert('Error', 'Please enter a document name');
-      return;
+      Alert.alert('Error', 'Please enter a document name')
+      return
     }
 
     if (!imageUri) {
-      Alert.alert('Error', 'Please select or take a photo');
-      return;
+      Alert.alert('Error', 'Please select or take a photo')
+      return
     }
 
     try {
       // Create permanent file location
-      const fileName = `${Date.now()}_${name.replace(/[^a-zA-Z0-9]/g, '_')}.jpg`;
-      const destinationFile = new File(Paths.document, fileName);
+      const fileName = `${Date.now()}_${name.replace(/[^a-zA-Z0-9]/g, '_')}.jpg`
+      const destinationFile = new File(Paths.document, fileName)
 
       // Copy source file to permanent storage
-      const sourceFile = new File(imageUri);
-      sourceFile.copy(destinationFile);
+      const sourceFile = new File(imageUri)
+      sourceFile.copy(destinationFile)
 
       // Dispatch action to create document
-      const result = await dispatch(
+      await dispatch(
         createDocument({
           policyId: policyId || '',
           name: name.trim(),
@@ -116,16 +114,15 @@ export default function AddDocumentScreen() {
           mimeType: imageInfo?.mimeType || 'image/jpeg',
           size: imageInfo?.size || 0,
         })
-      ).unwrap();
+      ).unwrap()
 
-      await syncAfterSave('document', result);
-      router.back();
+      router.back()
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to save document. Please try again.';
-      Alert.alert('Error', errorMessage);
-      console.error('Error saving document:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to save document. Please try again.'
+      Alert.alert('Error', errorMessage)
+      console.error('Error saving document:', error)
     }
-  };
+  }
 
   return (
     <View className="flex-1 bg-background dark:bg-background-dark">
@@ -188,8 +185,8 @@ export default function AddDocumentScreen() {
               <Pressable
                 className="bg-white dark:bg-surface-dark border border-border dark:border-border-dark rounded-lg p-3 items-center"
                 onPress={() => {
-                  setImageUri(null);
-                  setImageInfo(null);
+                  setImageUri(null)
+                  setImageInfo(null)
                 }}
               >
                 <Text className="text-danger font-semibold">Remove Image</Text>
@@ -232,5 +229,5 @@ export default function AddDocumentScreen() {
         </Pressable>
       </View>
     </View>
-  );
+  )
 }

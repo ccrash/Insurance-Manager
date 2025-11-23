@@ -1,20 +1,18 @@
-import { Link, router, useLocalSearchParams } from 'expo-router';
-import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Link, router, useLocalSearchParams } from 'expo-router'
+import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native'
 
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { deleteDocument, selectDocumentById } from '@/store/slices/documentsSlice';
-import { selectPolicyById } from '@/store/slices/policiesSlice';
-import { useCloudSync } from '@/hooks/useCloudSync';
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { deleteDocument, selectDocumentById } from '@/store/slices/documentsSlice'
+import { selectPolicyById } from '@/store/slices/policiesSlice'
 
 export default function DocumentDetailsScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const dispatch = useAppDispatch();
-  const { syncAfterDelete } = useCloudSync();
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const dispatch = useAppDispatch()
 
-  const document = useAppSelector((state) => selectDocumentById(state, id || ''));
+  const document = useAppSelector((state) => selectDocumentById(state, id || ''))
   const policy = useAppSelector((state) =>
     document ? selectPolicyById(state, document.policyId) : null
-  );
+  )
 
   const handleDelete = () => {
     Alert.alert(
@@ -30,24 +28,23 @@ export default function DocumentDetailsScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await dispatch(deleteDocument(id || '')).unwrap();
-              await syncAfterDelete('document', id || '');
-              router.back();
+              await dispatch(deleteDocument(id || '')).unwrap()
+              router.back()
             } catch (error) {
-              Alert.alert('Error', 'Failed to delete document');
+              Alert.alert('Error', 'Failed to delete document')
             }
           },
         },
       ]
-    );
-  };
+    )
+  }
 
   if (!document) {
     return (
       <View className="flex-1 bg-background dark:bg-background-dark justify-center items-center">
         <Text className="text-text dark:text-white">Document not found</Text>
       </View>
-    );
+    )
   }
 
   return (
@@ -123,5 +120,5 @@ export default function DocumentDetailsScreen() {
         </View>
       </ScrollView>
     </View>
-  );
+  )
 }

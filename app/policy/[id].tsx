@@ -5,7 +5,6 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { selectDocumentsByPolicyId } from '@/store/slices/documentsSlice'
 import { deletePolicy, selectPolicyById } from '@/store/slices/policiesSlice'
 import { selectRemindersByPolicyId } from '@/store/slices/remindersSlice'
-import { useCloudSync } from '@/hooks/useCloudSync'
 
 import { ListWithHeader } from '@/components/atoms/list_with_header'
 import { PolicyType } from '@/components/atoms/policyType'
@@ -15,7 +14,6 @@ import { ReminderCardSmall } from '@/components/cards/reminder_small'
 export default function PolicyDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const dispatch = useAppDispatch()
-  const { syncAfterDelete } = useCloudSync()
 
   const policy = useAppSelector((state) => selectPolicyById(state, id || ''))
   const documents = useAppSelector((state) => selectDocumentsByPolicyId(state, id || ''))
@@ -99,9 +97,8 @@ export default function PolicyDetailsScreen() {
           <Pressable
             className="bg-white dark:bg-surface-dark p-4 rounded-lg items-center border border-danger"
             onPress={async () => {
-              await dispatch(deletePolicy(id || '')).unwrap();
-              await syncAfterDelete('policy', id || '');
-              router.back();
+              await dispatch(deletePolicy(id || '')).unwrap()
+              router.back()
             }}
           >
             <Text className="text-danger font-semibold text-base">Delete Policy</Text>

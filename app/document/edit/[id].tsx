@@ -1,13 +1,12 @@
-import { View, ScrollView, Pressable, Text, TextInput, Image, Alert } from 'react-native';
-import { useLocalSearchParams, router } from 'expo-router';
-import { useState, useEffect } from 'react';
-import * as ImagePicker from 'expo-image-picker';
-import { File, Paths } from 'expo-file-system';
+import { File, Paths } from 'expo-file-system'
+import * as ImagePicker from 'expo-image-picker'
+import { router, useLocalSearchParams } from 'expo-router'
+import { useEffect, useState } from 'react'
+import { Alert, Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 
-import { DocumentType } from '@/types';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectDocumentById, updateDocument } from '@/store/slices/documentsSlice';
-import { useCloudSync } from '@/hooks/useCloudSync';
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { selectDocumentById, updateDocument } from '@/store/slices/documentsSlice'
+import { DocumentType } from '@/types'
 
 const DOCUMENT_TYPES: DocumentType[] = [
   'certificate',
@@ -17,128 +16,127 @@ const DOCUMENT_TYPES: DocumentType[] = [
   'mot',
   'service',
   'other',
-];
+]
 
 export default function EditDocumentScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const dispatch = useAppDispatch();
-  const { syncAfterSave } = useCloudSync();
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const dispatch = useAppDispatch()
 
-  const document = useAppSelector((state) => selectDocumentById(state, id || ''));
+  const document = useAppSelector((state) => selectDocumentById(state, id || ''))
 
-  const [name, setName] = useState('');
-  const [type, setType] = useState<DocumentType>('certificate');
-  const [imageUri, setImageUri] = useState<string | null>(null);
-  const [imageInfo, setImageInfo] = useState<{ mimeType: string; size: number } | null>(null);
-  const [hasChangedImage, setHasChangedImage] = useState(false);
+  const [name, setName] = useState('')
+  const [type, setType] = useState<DocumentType>('certificate')
+  const [imageUri, setImageUri] = useState<string | null>(null)
+  const [imageInfo, setImageInfo] = useState<{ mimeType: string, size: number } | null>(null)
+  const [hasChangedImage, setHasChangedImage] = useState(false)
 
   useEffect(() => {
     if (document) {
-      setName(document.name);
-      setType(document.type);
-      setImageUri(document.uri);
+      setName(document.name)
+      setType(document.type)
+      setImageUri(document.uri)
       setImageInfo({
         mimeType: document.mimeType,
         size: document.size,
-      });
+      })
     }
-  }, [document]);
+  }, [document])
 
   if (!document) {
     return (
       <View className="flex-1 bg-background dark:bg-background-dark justify-center items-center">
         <Text className="text-text dark:text-white">Document not found</Text>
       </View>
-    );
+    )
   }
 
   const requestPermissions = async () => {
-    const cameraPermission = await ImagePicker.requestCameraPermissionsAsync();
-    const mediaLibraryPermission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const cameraPermission = await ImagePicker.requestCameraPermissionsAsync()
+    const mediaLibraryPermission = await ImagePicker.requestMediaLibraryPermissionsAsync()
 
     if (cameraPermission.status !== 'granted' || mediaLibraryPermission.status !== 'granted') {
       Alert.alert(
         'Permissions Required',
         'Please grant camera and photo library permissions to upload documents.'
-      );
-      return false;
+      )
+      return false
     }
-    return true;
-  };
+    return true
+  }
 
   const pickImageFromGallery = async () => {
-    const hasPermissions = await requestPermissions();
-    if (!hasPermissions) return;
+    const hasPermissions = await requestPermissions()
+    if (!hasPermissions) return
 
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
       quality: 0.8,
-    });
+    })
 
     if (!result.canceled && result.assets[0]) {
-      const asset = result.assets[0];
-      setImageUri(asset.uri);
-      setHasChangedImage(true);
+      const asset = result.assets[0]
+      setImageUri(asset.uri)
+      setHasChangedImage(true)
 
       setImageInfo({
         mimeType: asset.mimeType || 'image/jpeg',
         size: asset.fileSize || 0,
-      });
+      })
     }
-  };
+  }
 
   const takePhoto = async () => {
-    const hasPermissions = await requestPermissions();
-    if (!hasPermissions) return;
+    const hasPermissions = await requestPermissions()
+    if (!hasPermissions) return
 
     const result = await ImagePicker.launchCameraAsync({
       allowsEditing: true,
       quality: 0.8,
-    });
+    })
 
     if (!result.canceled && result.assets[0]) {
-      const asset = result.assets[0];
-      setImageUri(asset.uri);
-      setHasChangedImage(true);
+      const asset = result.assets[0]
+      setImageUri(asset.uri)
+      setHasChangedImage(true)
 
       setImageInfo({
         mimeType: asset.mimeType || 'image/jpeg',
         size: asset.fileSize || 0,
-      });
+      })
     }
-  };
+  }
 
   const handleSave = async () => {
     if (!name.trim()) {
-      Alert.alert('Error', 'Please enter a document name');
-      return;
+      Alert.alert('Error', 'Please enter a document name')
+      return
     }
 
     if (!imageUri) {
-      Alert.alert('Error', 'Please select or take a photo');
-      return;
+      Alert.alert('Error', 'Please select or take a photo')
+      return
     }
 
     try {
-      let finalUri = imageUri;
+      let finalUri = imageUri
 
       // If image was changed, save the new image
       if (hasChangedImage) {
-        const fileName = `${Date.now()}_${name.replace(/[^a-zA-Z0-9]/g, '_')}.jpg`;
-        const destinationFile = new File(Paths.document, fileName);
+        const fileName = `${Date.now()}_${name.replace(/[^a-zA-Z0-9]/g, '_')}.jpg`
+        const destinationFile = new File(Paths.document, fileName)
 
         // Copy source file to permanent storage
-        const sourceFile = new File(imageUri);
-        sourceFile.copy(destinationFile);
+        const sourceFile = new File(imageUri)
+        sourceFile.copy(destinationFile)
 
-        finalUri = destinationFile.uri;
+        finalUri = destinationFile.uri
 
         // Delete old file if it exists and it's different from the new one
         try {
           if (document.uri !== finalUri) {
-            const oldFile = new File(document.uri);
-            await oldFile.delete();
+            const oldFile = new File(document.uri)
+            await oldFile.delete()
           }
         } catch {
           // Silently ignore if file deletion fails
@@ -146,7 +144,7 @@ export default function EditDocumentScreen() {
       }
 
       // Dispatch action to update document
-      const result = await dispatch(
+      await dispatch(
         updateDocument({
           id: id || '',
           name: name.trim(),
@@ -155,16 +153,15 @@ export default function EditDocumentScreen() {
           mimeType: imageInfo?.mimeType || 'image/jpeg',
           size: imageInfo?.size || 0,
         })
-      ).unwrap();
+      ).unwrap()
 
-      await syncAfterSave('document', { ...document, ...result });
-      router.back();
+      router.back()
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to save document. Please try again.';
-      Alert.alert('Error', errorMessage);
-      console.error('Error saving document:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to save document. Please try again.'
+      Alert.alert('Error', errorMessage)
+      console.error('Error saving document:', error)
     }
-  };
+  }
 
   return (
     <View className="flex-1 bg-background dark:bg-background-dark">
@@ -278,5 +275,5 @@ export default function EditDocumentScreen() {
         </Pressable>
       </View>
     </View>
-  );
+  )
 }

@@ -1,7 +1,7 @@
-import { Link } from 'expo-router';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Link } from 'expo-router'
+import { Image, Pressable, Text, View } from 'react-native'
 
-import { Document } from '@/types';
+import { Document } from '@/types'
 
 interface DocumentCardProps {
   document: Document

@@ -4,6 +4,8 @@ import { useColorScheme } from 'nativewind'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native'
 
+import { formatLastSyncTime } from '@/helpers/date'
+import { syncManager } from '@/helpers/syncManager'
 import { persistor } from '@/store'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import {
@@ -15,12 +17,10 @@ import {
   toggleCloudSync
 } from '@/store/slices/syncSlice'
 import { selectColorScheme, setColorScheme, type ColorScheme } from '@/store/slices/uiSlice'
-import { formatLastSyncTime } from '@/utils/date'
-import { syncManager } from '@/utils/syncManager'
 
 export default function SettingsScreen() {
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [reminderDays, setReminderDays] = useState(7);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true)
+  const [reminderDays, setReminderDays] = useState(7)
 
   const dispatch = useAppDispatch()
   const userColorScheme = useAppSelector(selectColorScheme)
@@ -136,15 +136,15 @@ export default function SettingsScreen() {
     )
   }
 
-  const themeOptions: { value: ColorScheme; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  const themeOptions: { value: ColorScheme, label: string, icon: keyof typeof Ionicons.glyphMap }[] = [
     { value: 'system', label: 'System', icon: 'phone-portrait-outline' },
     { value: 'light', label: 'Light', icon: 'sunny-outline' },
     { value: 'dark', label: 'Dark', icon: 'moon-outline' },
-  ];
+  ]
 
   const handleThemeChange = (theme: ColorScheme) => {
-    dispatch(setColorScheme(theme));
-  };
+    dispatch(setColorScheme(theme))
+  }
 
   return (
     <ScrollView className="flex-1 bg-background dark:bg-background-dark">
@@ -248,16 +248,6 @@ export default function SettingsScreen() {
 
         {isCloudSyncEnabled && (
           <>
-            <View className="flex-row justify-between items-center px-4 py-3 bg-white dark:bg-surface-dark border-b border-border dark:border-border-dark">
-              <View className="flex-1 mr-4">
-                <Text className="text-base font-semibold text-text dark:text-white">Last Sync</Text>
-                <Text className="text-xs text-text-secondary dark:text-text-secondary-dark mt-0.5">
-                  {formatLastSyncTime(lastSyncTime)}
-                </Text>
-              </View>
-              {isSyncing && <ActivityIndicator size="small" color={isDark ? '#4DA3FF' : '#0066CC'} />}
-            </View>
-
             {syncError && (
               <View className="px-4 py-3 bg-white dark:bg-surface-dark border-b border-border dark:border-border-dark">
                 <View className="flex-row items-center gap-2">
@@ -277,7 +267,7 @@ export default function SettingsScreen() {
                   {isSyncing ? 'Syncing...' : 'Sync Now'}
                 </Text>
                 <Text className="text-xs text-text-secondary dark:text-text-secondary-dark mt-0.5">
-                  Manually sync with cloud
+                  Last Sync: {formatLastSyncTime(lastSyncTime)}
                 </Text>
               </View>
               {isSyncing ? (
@@ -354,5 +344,5 @@ export default function SettingsScreen() {
         </View>
       </View>
     </ScrollView>
-  );
+  )
 }

@@ -1,27 +1,25 @@
-import { View, ScrollView, Pressable, Text, TextInput } from 'react-native';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router } from 'expo-router'
+import { useState } from 'react'
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 
-import { useAppDispatch } from '@/store/hooks';
-import { createPolicy } from '@/store/slices/policiesSlice';
-import { InsuranceType, CreatePolicyDTO } from '@/types';
-import { useCloudSync } from '@/hooks/useCloudSync';
+import { useAppDispatch } from '@/store/hooks'
+import { createPolicy } from '@/store/slices/policiesSlice'
+import { CreatePolicyDTO, InsuranceType } from '@/types'
 
-const INSURANCE_TYPES: InsuranceType[] = ['car', 'van', 'motorbike', 'house'];
+const INSURANCE_TYPES: InsuranceType[] = ['car', 'van', 'motorbike', 'house']
 
 export default function AddPolicyScreen() {
-  const dispatch = useAppDispatch();
-  const { syncAfterSave } = useCloudSync();
+  const dispatch = useAppDispatch()
 
-  const [type, setType] = useState<InsuranceType>('car');
-  const [provider, setProvider] = useState('');
-  const [policyNumber, setPolicyNumber] = useState('');
-  const [premium, setPremium] = useState('');
+  const [type, setType] = useState<InsuranceType>('car')
+  const [provider, setProvider] = useState('')
+  const [policyNumber, setPolicyNumber] = useState('')
+  const [premium, setPremium] = useState('')
 
   const handleSave = async () => {
-    const today = new Date();
-    const nextYear = new Date(today);
-    nextYear.setFullYear(nextYear.getFullYear() + 1);
+    const today = new Date()
+    const nextYear = new Date(today)
+    nextYear.setFullYear(nextYear.getFullYear() + 1)
 
     const policyData: CreatePolicyDTO = {
       type,
@@ -34,13 +32,13 @@ export default function AddPolicyScreen() {
         type: 'comprehensive',
         excess: 250,
         includes: [],
+        propertyType: 'flat',
       },
-    };
+    }
 
-    const result = await dispatch(createPolicy(policyData)).unwrap();
-    await syncAfterSave('policy', result);
-    router.back();
-  };
+    await dispatch(createPolicy(policyData)).unwrap()
+    router.back()
+  }
 
   return (
     <View className="flex-1 bg-background dark:bg-background-dark">
@@ -133,5 +131,5 @@ export default function AddPolicyScreen() {
         </Pressable>
       </View>
     </View>
-  );
+  )
 }
