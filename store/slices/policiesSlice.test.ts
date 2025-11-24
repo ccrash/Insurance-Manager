@@ -1,47 +1,28 @@
+import { InsurancePolicy } from '@/types'
 import { configureStore } from '@reduxjs/toolkit'
 import reducer, {
   clearError,
-  setBulkPolicies,
+  createPolicy,
+  deletePolicy,
+  loadPolicies,
   markPolicySynced,
   markPolicySyncError,
   removePolicyAfterSync,
   selectAllPolicies,
   selectPendingSyncPolicies,
-  selectPoliciesStatus,
-  selectPoliciesError,
   selectPoliciesByType,
-  selectUpcomingRenewals,
+  selectPoliciesError,
+  selectPoliciesStatus,
   selectTotalPremium,
-  createPolicy,
-  updatePolicy,
-  deletePolicy,
-  loadPolicies
+  selectUpcomingRenewals,
+  setBulkPolicies,
+  updatePolicy
 } from './policiesSlice'
-import { InsurancePolicy } from '@/types'
 
 jest.mock('@/helpers/syncManager', () => ({
   syncManager: {
     markForSync: jest.fn()
   }
-}))
-
-jest.mock('@/data/data.json', () => ({
-  policies: [
-    {
-      id: 'seed-1',
-      type: 'car',
-      provider: 'Seed',
-      policyNumber: 'S-001',
-      startDate: '2024-01-01',
-      endDate: '2025-02-01',
-      premium: 100,
-      coverage: { type: 'comprehensive', excess: 100, includes: [], driverAge: 30, vehicleValue: 10000 },
-      documents: [],
-      reminders: [],
-      syncStatus: 'synced',
-      lastModified: '2025-01-01T00:00:00Z'
-    }
-  ]
 }))
 
 const { syncManager } = require('@/helpers/syncManager')
@@ -94,11 +75,11 @@ describe('policiesSlice', () => {
     expect(selectPoliciesError(state as any)).toBeNull()
   })
 
-  it('loadPolicies populates from mock data', async () => {
+  it('loadPolicies populates no data', async () => {
     const store = createStore()
     await store.dispatch(loadPolicies() as any)
     const policies = selectAllPolicies(store.getState() as any)
-    expect(policies.map(p => p.id)).toEqual(['seed-1'])
+    expect(policies.map(p => p.id)).toEqual([])
     expect(selectPoliciesStatus(store.getState() as any)).toBe('succeeded')
   })
 

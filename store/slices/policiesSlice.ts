@@ -3,8 +3,6 @@ import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit'
 import { PURGE } from 'redux-persist'
 import type { RootState } from '../index'
 
-// Import mock data for initial state
-import mockData from '@/data/data.json'
 import { syncManager } from '@/helpers/syncManager'
 
 interface PoliciesState {
@@ -32,7 +30,7 @@ export const loadPolicies = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       // TODO: Replace with AsyncStorage or API call
-      return mockData.policies as InsurancePolicy[]
+      return [] as InsurancePolicy[]
     } catch (error) {
       return rejectWithValue('Failed to load policies')
     }

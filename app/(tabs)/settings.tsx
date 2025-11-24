@@ -1,12 +1,15 @@
 import { Ionicons } from '@expo/vector-icons'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { File, Paths } from 'expo-file-system'
+import * as Sharing from 'expo-sharing'
 import { useColorScheme } from 'nativewind'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native'
 
 import { formatLastSyncTime } from '@/helpers/date'
+import { cancelAllNotifications, rescheduleAllNotifications } from '@/helpers/notifications'
 import { syncManager } from '@/helpers/syncManager'
-import { persistor } from '@/store'
+import { persistor, store, type RootState } from '@/store'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import {
   loadSyncSettings,
@@ -16,14 +19,12 @@ import {
   selectSyncError,
   toggleCloudSync
 } from '@/store/slices/syncSlice'
-import { selectColorScheme, setColorScheme, type ColorScheme } from '@/store/slices/uiSlice'
+import { selectColorScheme, selectNotificationsEnabled, setColorScheme, setNotificationsEnabled, type ColorScheme } from '@/store/slices/uiSlice'
 
 export default function SettingsScreen() {
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true)
-  const [reminderDays, setReminderDays] = useState(7)
-
   const dispatch = useAppDispatch()
   const userColorScheme = useAppSelector(selectColorScheme)
+  const notificationsEnabled = useAppSelector(selectNotificationsEnabled)
   const { colorScheme: nativewindScheme } = useColorScheme()
   const isDark = nativewindScheme === 'dark'
 
@@ -136,6 +137,58 @@ export default function SettingsScreen() {
     )
   }
 
+  const handleExportData = async () => {
+    try {
+      // Get the current state from Redux store
+      const state = store.getState() as RootState
+
+      // Create export data object
+      const exportData = {
+        exportedAt: new Date().toISOString(),
+        version: '1.0.0',
+        data: {
+          policies: state.policies,
+          documents: state.documents,
+          reminders: state.reminders,
+        },
+      }
+
+      // Convert to JSON string with formatting
+      const jsonString = JSON.stringify(exportData, null, 2)
+
+      // Create file path with timestamp
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5)
+      const fileName = `pmanager-backup-${timestamp}.json`
+
+      // Create file using new Expo FileSystem API
+      const file = new File(Paths.document, fileName)
+      await file.write(jsonString)
+
+      // Check if sharing is available
+      const isSharingAvailable = await Sharing.isAvailableAsync()
+
+      if (isSharingAvailable) {
+        // Share the file using its URI
+        await Sharing.shareAsync(file.uri, {
+          mimeType: 'application/json',
+          dialogTitle: 'Export PManager Data',
+          UTI: 'public.json',
+        })
+
+        Alert.alert('Success', 'Data exported successfully')
+      } else {
+        Alert.alert(
+          'Export Complete',
+          `Data exported to: ${fileName}\n\nFile saved in app documents directory.`,
+          [{ text: 'OK' }]
+        )
+      }
+    } catch (error) {
+      console.error('Failed to export data:', error)
+      Alert.alert('Export Failed', 'Failed to export data. Please try again.')
+    }
+  }
+
   const themeOptions: { value: ColorScheme, label: string, icon: keyof typeof Ionicons.glyphMap }[] = [
     { value: 'system', label: 'System', icon: 'phone-portrait-outline' },
     { value: 'light', label: 'Light', icon: 'sunny-outline' },
@@ -144,6 +197,26 @@ export default function SettingsScreen() {
 
   const handleThemeChange = (theme: ColorScheme) => {
     dispatch(setColorScheme(theme))
+  }
+
+  const handleNotificationsToggle = async (enabled: boolean) => {
+    try {
+      // Update Redux state
+      dispatch(setNotificationsEnabled(enabled))
+
+      if (enabled) {
+        // Reschedule all notifications when enabling
+        await rescheduleAllNotifications()
+        Alert.alert('Notifications Enabled', 'You will receive reminders for your policies')
+      } else {
+        // Cancel all notifications when disabling
+        await cancelAllNotifications()
+        Alert.alert('Notifications Disabled', 'You will not receive any reminders')
+      }
+    } catch (error) {
+      console.error('Failed to toggle notifications:', error)
+      Alert.alert('Error', 'Failed to update notification settings')
+    }
   }
 
   return (
@@ -208,21 +281,11 @@ export default function SettingsScreen() {
           </View>
           <Switch
             value={notificationsEnabled}
-            onValueChange={setNotificationsEnabled}
-            trackColor={{ false: isDark ? '#2C2C2C' : '#E1E4E8', true: isDark ? '#4DA3FF' : '#0066CC' }}
+            onValueChange={handleNotificationsToggle}
+            trackColor={{ false: isDark ? '#2C2C2C' : '#E1E4E8', true: isDark ? '#957fea' : '#5d43ab' }}
             thumbColor="#FFFFFF"
           />
         </View>
-
-        <Pressable className="flex-row justify-between items-center px-4 py-3 bg-white dark:bg-surface-dark border-b border-border dark:border-border-dark">
-          <View className="flex-1 mr-4">
-            <Text className="text-base font-semibold text-text dark:text-white">Default Reminder</Text>
-            <Text className="text-xs text-text-secondary dark:text-text-secondary-dark mt-0.5">
-              Days before renewal to remind
-            </Text>
-          </View>
-          <Text className="text-text-secondary dark:text-text-secondary-dark">{reminderDays} days</Text>
-        </Pressable>
       </View>
 
       {/* Cloud Sync Section */}
@@ -241,7 +304,7 @@ export default function SettingsScreen() {
           <Switch
             value={isCloudSyncEnabled}
             onValueChange={handleCloudSyncToggle}
-            trackColor={{ false: isDark ? '#2C2C2C' : '#E1E4E8', true: isDark ? '#4DA3FF' : '#0066CC' }}
+            trackColor={{ false: isDark ? '#2C2C2C' : '#E1E4E8', true: isDark ? '#957fea' : '#5d43ab' }}
             thumbColor="#FFFFFF"
           />
         </View>
@@ -271,12 +334,12 @@ export default function SettingsScreen() {
                 </Text>
               </View>
               {isSyncing ? (
-                <ActivityIndicator size="small" color={isDark ? '#4DA3FF' : '#0066CC'} />
+                <ActivityIndicator size="small" color={isDark ? '#957fea' : '#5d43ab'} />
               ) : (
                 <Ionicons
                   name="cloud-upload-outline"
                   size={20}
-                  color={isSyncing ? (isDark ? '#666666' : '#A0A0A0') : (isDark ? '#4DA3FF' : '#0066CC')}
+                  color={isSyncing ? (isDark ? '#666666' : '#A0A0A0') : (isDark ? '#957fea' : '#5d43ab')}
                 />
               )}
             </Pressable>
@@ -309,13 +372,21 @@ export default function SettingsScreen() {
           Data
         </Text>
 
-        <Pressable className="flex-row justify-between items-center px-4 py-3 bg-white dark:bg-surface-dark border-b border-border dark:border-border-dark">
+        <Pressable
+          className="flex-row justify-between items-center px-4 py-3 bg-white dark:bg-surface-dark border-b border-border dark:border-border-dark"
+          onPress={handleExportData}
+        >
           <View className="flex-1 mr-4">
             <Text className="text-base font-semibold text-text dark:text-white">Export Data</Text>
             <Text className="text-xs text-text-secondary dark:text-text-secondary-dark mt-0.5">
-              Download all your policies
+              Download or share all your data as JSON
             </Text>
           </View>
+          <Ionicons
+            name="download-outline"
+            size={20}
+            color={isDark ? '#A0A0A0' : '#666666'}
+          />
         </Pressable>
 
         <Pressable
@@ -340,7 +411,7 @@ export default function SettingsScreen() {
 
         <View className="flex-row justify-between items-center px-4 py-3 bg-white dark:bg-surface-dark border-b border-border dark:border-border-dark">
           <Text className="text-base font-semibold text-text dark:text-white">Version</Text>
-          <Text className="text-text-secondary dark:text-text-secondary-dark">1.0.0</Text>
+          <Text className="text-text-secondary dark:text-text-secondary-dark">0.7.8</Text>
         </View>
       </View>
     </ScrollView>

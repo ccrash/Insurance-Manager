@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications'
 import { Alert, Platform } from 'react-native'
 
 import { Reminder } from '@/types'
+import { store } from '@/store'
 
 const NOTIFICATION_STORE_KEY = '@insurance_manager:reminder_notifications'
 
@@ -60,6 +61,12 @@ export const cancelReminderNotification = async (reminderId: string) => {
 }
 
 export const scheduleReminderNotification = async (reminder: Reminder) => {
+  // Check if notifications are globally enabled
+  const notificationsEnabled = store.getState().ui.notificationsEnabled
+  if (!notificationsEnabled) {
+    return
+  }
+
   const hasPermission = await registerForPushNotificationsAsync()
 
   if (!hasPermission || !reminder.isEnabled) {
@@ -67,6 +74,15 @@ export const scheduleReminderNotification = async (reminder: Reminder) => {
   }
 
   const triggerDate = new Date(reminder.date)
+
+  // If a specific time is set, apply it to the trigger date
+  if (reminder.time) {
+    const [hours, minutes] = reminder.time.split(':').map(Number)
+    triggerDate.setHours(hours, minutes, 0, 0)
+  } else {
+    // Default to 9:00 AM if no time is specified
+    triggerDate.setHours(9, 0, 0, 0)
+  }
 
   // Don't schedule past reminders
   if (triggerDate.getTime() <= Date.now()) {
@@ -94,4 +110,25 @@ export const scheduleReminderNotification = async (reminder: Reminder) => {
 export const rescheduleReminderNotification = async (reminder: Reminder) => {
   await cancelReminderNotification(reminder.id)
   await scheduleReminderNotification(reminder)
+}
+
+export const cancelAllNotifications = async () => {
+  await Notifications.cancelAllScheduledNotificationsAsync()
+  await AsyncStorage.removeItem(NOTIFICATION_STORE_KEY)
+}
+
+export const rescheduleAllNotifications = async () => {
+  const state = store.getState()
+  const { byId, allIds } = state.reminders
+
+  // Cancel all existing notifications first
+  await cancelAllNotifications()
+
+  // Reschedule all enabled reminders
+  for (const id of allIds) {
+    const reminder = byId[id]
+    if (reminder && reminder.isEnabled && !reminder.locallyDeleted) {
+      await scheduleReminderNotification(reminder)
+    }
+  }
 }

@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router'
 import React from 'react'
+import { Image, Text, View } from 'react-native'
 
 import { HapticTab } from '@/components/haptic-tab'
 import { IconSymbol } from '@/components/ui/icon-symbol'
@@ -29,6 +30,18 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Dashboard',
+          headerTitle: '',
+          headerLeft: () => (
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 16 }}>
+              <Image
+                source={require('@/assets/logo.png')}
+                style={{ width: 32, height: 32, marginRight: 8 }}
+              />
+              <Text style={{ fontSize: 20, fontWeight: 'bold', color: isDark ? '#FFFFFF' : '#1A1A1A' }}>
+                Insurance Manager
+              </Text>
+            </View>
+          ),
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="shield.fill" color={color} />,
         }}
       />

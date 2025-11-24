@@ -57,9 +57,88 @@ export default function PolicyDetailsScreen() {
           </View>
 
           <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+            <Text className="text-text-secondary dark:text-text-secondary-dark">Coverage Type</Text>
+            <Text className="text-text dark:text-white capitalize">{policy.coverage.type.replace(/_/g, ' ')}</Text>
+          </View>
+
+          <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
             <Text className="text-text-secondary dark:text-text-secondary-dark">Excess</Text>
             <Text className="text-text dark:text-white">£{policy.coverage.excess}</Text>
           </View>
+
+          {/* Vehicle-specific details */}
+          {'vehicleValue' in policy.coverage && (
+            <>
+              <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+                <Text className="text-text-secondary dark:text-text-secondary-dark">Vehicle Value</Text>
+                <Text className="text-text dark:text-white">£{policy.coverage.vehicleValue.toLocaleString()}</Text>
+              </View>
+
+              {policy.coverage.ncdYears !== undefined && (
+                <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+                  <Text className="text-text-secondary dark:text-text-secondary-dark">No Claims Discount</Text>
+                  <Text className="text-text dark:text-white">{policy.coverage.ncdYears} years</Text>
+                </View>
+              )}
+            </>
+          )}
+
+          {/* Car-specific details */}
+          {'driverAge' in policy.coverage && (
+            <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+              <Text className="text-text-secondary dark:text-text-secondary-dark">Driver Age</Text>
+              <Text className="text-text dark:text-white">{policy.coverage.driverAge}</Text>
+            </View>
+          )}
+
+          {/* Van-specific details */}
+          {'businessUse' in policy.coverage && (
+            <>
+              <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+                <Text className="text-text-secondary dark:text-text-secondary-dark">Business Use</Text>
+                <Text className="text-text dark:text-white">{policy.coverage.businessUse ? 'Yes' : 'No'}</Text>
+              </View>
+
+              {policy.coverage.goodsInTransit !== undefined && (
+                <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+                  <Text className="text-text-secondary dark:text-text-secondary-dark">Goods in Transit</Text>
+                  <Text className="text-text dark:text-white">£{policy.coverage.goodsInTransit.toLocaleString()}</Text>
+                </View>
+              )}
+            </>
+          )}
+
+          {/* Motorbike-specific details */}
+          {'engineCC' in policy.coverage && (
+            <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+              <Text className="text-text-secondary dark:text-text-secondary-dark">Engine CC</Text>
+              <Text className="text-text dark:text-white">{policy.coverage.engineCC}cc</Text>
+            </View>
+          )}
+
+          {/* House-specific details */}
+          {'propertyType' in policy.coverage && (
+            <>
+              <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+                <Text className="text-text-secondary dark:text-text-secondary-dark">Property Type</Text>
+                <Text className="text-text dark:text-white capitalize">{policy.coverage.propertyType.replace(/_/g, ' ')}</Text>
+              </View>
+
+              {policy.coverage.buildingsAmount !== undefined && (
+                <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+                  <Text className="text-text-secondary dark:text-text-secondary-dark">Buildings Cover</Text>
+                  <Text className="text-text dark:text-white">£{policy.coverage.buildingsAmount.toLocaleString()}</Text>
+                </View>
+              )}
+
+              {policy.coverage.contentsAmount !== undefined && (
+                <View className="flex-row justify-between py-2 border-b border-border dark:border-border-dark">
+                  <Text className="text-text-secondary dark:text-text-secondary-dark">Contents Cover</Text>
+                  <Text className="text-text dark:text-white">£{policy.coverage.contentsAmount.toLocaleString()}</Text>
+                </View>
+              )}
+            </>
+          )}
         </View>
 
         {/* Documents */}

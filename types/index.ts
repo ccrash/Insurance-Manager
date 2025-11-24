@@ -93,6 +93,7 @@ export interface Reminder {
   title: string
   type: ReminderType
   date: string
+  time?: string // Optional time in HH:MM format (24-hour)
   note?: string
   isEnabled: boolean
   createdAt: string
@@ -160,6 +161,7 @@ export interface CreateReminderDTO {
   title: string
   type: ReminderType
   date: string
+  time?: string // Optional time in HH:MM format (24-hour)
   note?: string
   isEnabled?: boolean
 }

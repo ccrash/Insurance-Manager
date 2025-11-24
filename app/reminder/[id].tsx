@@ -1,10 +1,10 @@
-import { View, ScrollView, Pressable, Text, Alert, Switch } from 'react-native'
-import { useLocalSearchParams, Link, router } from 'expo-router'
+import { Link, router, useLocalSearchParams } from 'expo-router'
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native'
 
-import { useAppSelector, useAppDispatch } from '@/store/hooks'
-import { selectReminderById, deleteReminder, toggleReminder } from '@/store/slices/remindersSlice'
+import { cancelReminderNotification } from '@/helpers/notifications'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { selectPolicyById } from '@/store/slices/policiesSlice'
-import { cancelReminderNotification, scheduleReminderNotification } from '@/helpers/notifications'
+import { deleteReminder, selectReminderById } from '@/store/slices/remindersSlice'
 
 export default function ReminderDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -47,21 +47,6 @@ export default function ReminderDetailsScreen() {
         },
       ]
     )
-  }
-
-  const handleToggle = async () => {
-    try {
-      await dispatch(toggleReminder(id || '')).unwrap()
-      // Get the updated reminder from state after toggle
-      const updatedReminder = { ...reminder, isEnabled: !reminder.isEnabled }
-      if (updatedReminder.isEnabled) {
-        await scheduleReminderNotification(updatedReminder)
-      } else {
-        await cancelReminderNotification(updatedReminder.id)
-      }
-    } catch (error) {
-      Alert.alert('Error', 'Failed to toggle reminder')
-    }
   }
 
   const isUpcoming = new Date(reminder.date) >= new Date()
@@ -113,16 +98,6 @@ export default function ReminderDetailsScreen() {
               </Link>
             </View>
           )}
-
-          <View className="flex-row justify-between items-center py-3 border-b border-border dark:border-border-dark">
-            <Text className="text-text-secondary dark:text-text-secondary-dark">Enabled</Text>
-            <Switch
-              value={reminder.isEnabled}
-              onValueChange={handleToggle}
-              trackColor={{ false: '#767577', true: '#3B82F6' }}
-              thumbColor={reminder.isEnabled ? '#FFFFFF' : '#f4f3f4'}
-            />
-          </View>
 
           {reminder.note && (
             <View className="py-3">

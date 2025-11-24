@@ -1,5 +1,6 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native'
-import { Stack } from 'expo-router'
+import { router, Stack } from 'expo-router'
+import * as Notifications from 'expo-notifications'
 import { StatusBar } from 'expo-status-bar'
 import { Text, View } from 'react-native'
 import 'react-native-reanimated'
@@ -15,6 +16,17 @@ import { selectColorScheme } from '@/store/slices/uiSlice'
 import { useColorScheme } from 'nativewind'
 import { useEffect } from 'react'
 import { useColorScheme as useSystemColorScheme } from 'react-native'
+
+// Configure how notifications should be handled when app is in foreground
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+})
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',
@@ -42,6 +54,28 @@ function AppContent() {
 
     return () => {
       syncManager.cleanup()
+    }
+  }, [])
+
+  // Handle notification interactions
+  useEffect(() => {
+    // Handle notification received while app is in foreground
+    const notificationReceivedSubscription = Notifications.addNotificationReceivedListener(notification => {
+      console.log('Notification received:', notification)
+    })
+
+    // Handle user tapping on notification
+    const notificationResponseSubscription = Notifications.addNotificationResponseReceivedListener(response => {
+      const reminderId = response.notification.request.content.data.reminderId
+      if (reminderId && typeof reminderId === 'string') {
+        // Navigate to the reminder detail screen
+        router.push(`/reminder/${reminderId}`)
+      }
+    })
+
+    return () => {
+      notificationReceivedSubscription.remove()
+      notificationResponseSubscription.remove()
     }
   }, [])
 

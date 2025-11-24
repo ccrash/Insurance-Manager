@@ -2,7 +2,6 @@ import { CreateReminderDTO, Reminder, UpdateReminderDTO } from '@/types'
 import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit'
 import type { RootState } from '../index'
 
-import mockData from '@/data/data.json'
 import { syncManager } from '@/helpers/syncManager'
 import { PURGE } from 'redux-persist'
 
@@ -30,7 +29,7 @@ export const loadReminders = createAsyncThunk(
   'reminders/load',
   async (_, { rejectWithValue }) => {
     try {
-      return mockData.reminders as Reminder[]
+      return [] as Reminder[]
     } catch (error) {
       return rejectWithValue('Failed to load reminders')
     }

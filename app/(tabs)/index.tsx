@@ -1,6 +1,6 @@
 import { Link } from 'expo-router'
 import { useMemo, useState } from 'react'
-import { FlatList, Image, Pressable, Text, View } from 'react-native'
+import { FlatList, Pressable, Text, View } from 'react-native'
 
 import { PolicyCard } from '@/components/cards/policy'
 import { FilterSortSheet } from '@/components/ui/FilterSortSheet'
@@ -9,6 +9,8 @@ import { filterAndSortPolicies } from '@/helpers/policyUtils'
 import { useAppSelector } from '@/store/hooks'
 import { selectAllPolicies } from '@/store/slices/policiesSlice'
 import { PolicyFilter, PolicySort } from '@/types'
+
+import { EmptyPolicies } from '@/components/cards/empty_policies'
 
 export default function DashboardScreen() {
   const policies = useAppSelector(selectAllPolicies)
@@ -42,7 +44,9 @@ export default function DashboardScreen() {
     <View className="flex-1 bg-background dark:bg-background-dark">
       <View className="p-4 pb-2">
         <View className="flex-row justify-between items-center mb-2">
-          <Text className="text-3xl font-bold text-text dark:text-white">My Policies</Text>
+          <Text className="text-xl font-bold text-text dark:text-white">
+            {filteredAndSortedPolicies.length} policies
+          </Text>
           <Pressable
             onPress={() => setFilterSheetVisible(true)}
             className="w-10 h-10 rounded-full justify-center items-center"
@@ -51,9 +55,6 @@ export default function DashboardScreen() {
           </Pressable>
         </View>
         <View className="flex-row items-center justify-between">
-          <Text className="text-xl font-bold text-text dark:text-white">
-            {filteredAndSortedPolicies.length} policies
-          </Text>
           {hasActiveFilters && (
             <Pressable
               onPress={() => {
@@ -80,34 +81,7 @@ export default function DashboardScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ padding: 16, paddingTop: 8, gap: 12 }}
         renderItem={({ item }) => <PolicyCard policy={item} />}
-        ListEmptyComponent={
-          <View className="flex-1 items-center justify-center p-8 gap-6">
-            <View className="items-center gap-2">
-              <Text className="text-2xl font-bold text-text dark:text-white">
-                No Policies Yet
-              </Text>
-              <Text className="text-base text-gray-600 dark:text-gray-400 text-center">
-                Start protecting what matters most by adding your first insurance policy
-              </Text>
-            </View>
-            <Link href="/policy/add" asChild>
-              <Pressable className="bg-primary dark:bg-primary-dark px-6 py-3 rounded-lg">
-                <Text className="text-white font-semibold">Add Your First Policy</Text>
-              </Pressable>
-            </Link>
-            <Text className="text-base text-gray-600 dark:text-gray-400 text-center">
-              Or
-            </Text>
-            <Link href="/settings" asChild>
-                <Text className="text-primary font-semibold">Connect your account</Text>
-            </Link>
-            <Image
-              source={require('@/assets/empty_policy.png')}
-              className="w-64 h-64"
-              resizeMode="contain"
-            />
-          </View>
-        }
+        ListEmptyComponent={<EmptyPolicies/>}
       />
 
       <Link href="/policy/add" asChild>

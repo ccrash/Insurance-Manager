@@ -1,46 +1,30 @@
+import { Reminder } from '@/types'
 import { configureStore } from '@reduxjs/toolkit'
 import reducer, {
   clearError,
-  setBulkReminders,
+  createReminder,
+  deleteReminder,
+  loadReminders,
   markReminderSynced,
   markReminderSyncError,
   removeReminderAfterSync,
   selectAllReminders,
-  selectPendingSyncReminders,
-  selectRemindersStatus,
-  selectRemindersError,
-  selectRemindersByPolicyId,
   selectEnabledReminders,
-  selectUpcomingReminders,
   selectOverdueReminders,
-  createReminder,
-  updateReminder,
-  deleteReminder,
+  selectPendingSyncReminders,
+  selectRemindersByPolicyId,
+  selectRemindersError,
+  selectRemindersStatus,
+  selectUpcomingReminders,
+  setBulkReminders,
   toggleReminder,
-  loadReminders
+  updateReminder
 } from './remindersSlice'
-import { Reminder } from '@/types'
 
 jest.mock('@/helpers/syncManager', () => ({
   syncManager: {
     markForSync: jest.fn()
   }
-}))
-
-jest.mock('@/data/data.json', () => ({
-  reminders: [
-    {
-      id: 'seed-rem',
-      policyId: 'p-seed',
-      title: 'Seed',
-      type: 'renewal',
-      date: '2025-02-01',
-      isEnabled: true,
-      createdAt: '2024-01-01T00:00:00Z',
-      syncStatus: 'synced',
-      lastModified: '2025-01-01T00:00:00Z'
-    }
-  ]
 }))
 
 const { syncManager } = require('@/helpers/syncManager')
@@ -82,11 +66,11 @@ describe('remindersSlice', () => {
     expect(selectRemindersError(state as any)).toBeNull()
   })
 
-  it('loadReminders populates from mock data', async () => {
+  it('loadReminders populates no data', async () => {
     const store = createStore()
     await store.dispatch(loadReminders() as any)
     const reminders = selectAllReminders(store.getState() as any)
-    expect(reminders.map(r => r.id)).toEqual(['seed-rem'])
+    expect(reminders.map(r => r.id)).toEqual([])
     expect(selectRemindersStatus(store.getState() as any)).toBe('succeeded')
   })
 
