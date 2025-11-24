@@ -182,6 +182,7 @@ export default function AddPolicyScreen() {
           title="Annual Premium (£)"
           value={premium}
           placeholder="e.g. 450.00"
+          keyboardType='numeric'
           onChange={setPremium}
         />
 
@@ -272,6 +273,7 @@ export default function AddPolicyScreen() {
           title="Excess (£)"
           value={excess}
           placeholder="e.g. 250"
+          keyboardType='numeric'
           onChange={setExcess}
         />
 
@@ -282,6 +284,7 @@ export default function AddPolicyScreen() {
               title="Vehicle Value (£)"
               value={vehicleValue}
               placeholder="e.g. 15000"
+              keyboardType='numeric'
               onChange={setVehicleValue}
             />
 
@@ -300,6 +303,7 @@ export default function AddPolicyScreen() {
             title="Driver Age"
             value={driverAge}
             placeholder="e.g. 35"
+            keyboardType='numeric'
             onChange={setDriverAge}
           />
         )}
@@ -333,6 +337,7 @@ export default function AddPolicyScreen() {
               title="Goods in Transit Cover (£, optional)"
               value={goodsInTransit}
               placeholder="e.g. 5000"
+              keyboardType='numeric'
               onChange={setGoodsInTransit}
             />
           </>
@@ -344,6 +349,7 @@ export default function AddPolicyScreen() {
             title="Engine CC"
             value={engineCC}
             placeholder="e.g. 600"
+            keyboardType='numeric'
             onChange={setEngineCC}
           />
         )}
@@ -383,6 +389,7 @@ export default function AddPolicyScreen() {
                 title="Buildings Cover Amount (£)"
                 value={buildingsAmount}
                 placeholder="e.g. 250000"
+                keyboardType='numeric'
                 onChange={setBuildingsAmount}
               />
             )}
@@ -392,6 +399,7 @@ export default function AddPolicyScreen() {
                 title="Contents Cover Amount (£)"
                 value={contentsAmount}
                 placeholder="e.g. 30000"
+                keyboardType='numeric'
                 onChange={setContentsAmount}
               />
             )}

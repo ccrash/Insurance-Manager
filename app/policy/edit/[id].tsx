@@ -206,6 +206,7 @@ export default function EditPolicyScreen() {
           title="Annual Premium (£)"
           value={premium}
           onChange={setPremium}
+          keyboardType='numeric'
           placeholder="e.g. 450.00"
         />
 
@@ -256,6 +257,7 @@ export default function EditPolicyScreen() {
           title="Excess (£)"
           value={excess}
           placeholder="e.g. 250"
+          keyboardType='numeric'
           onChange={setExcess}
         />
 
@@ -266,6 +268,7 @@ export default function EditPolicyScreen() {
               title="Vehicle Value (£)"
               value={vehicleValue}
               placeholder="e.g. 15000"
+              keyboardType='numeric'
               onChange={setVehicleValue}
             />
 
@@ -273,6 +276,7 @@ export default function EditPolicyScreen() {
               title="No Claims Discount (years, optional)"
               value={ncdYears}
               placeholder="e.g. 5"
+              keyboardType='numeric'
               onChange={setNcdYears}
             />
           </>
@@ -284,6 +288,7 @@ export default function EditPolicyScreen() {
             title="Driver Age"
             value={driverAge}
             placeholder="e.g. 35"
+            keyboardType='numeric'
             onChange={setDriverAge}
           />
         )}
@@ -317,6 +322,7 @@ export default function EditPolicyScreen() {
               title="Goods in Transit Cover (£, optional)"
               value={goodsInTransit}
               placeholder="e.g. 5000"
+              keyboardType='numeric'
               onChange={setGoodsInTransit}
             />
           </>
@@ -328,6 +334,7 @@ export default function EditPolicyScreen() {
             title="Engine CC"
             value={engineCC}
             placeholder="e.g. 600"
+            keyboardType='numeric'
             onChange={setEngineCC}
           />
         )}
@@ -367,6 +374,7 @@ export default function EditPolicyScreen() {
                 title="Buildings Cover Amount (£)"
                 value={buildingsAmount}
                 placeholder="e.g. 250000"
+                keyboardType='numeric'
                 onChange={setBuildingsAmount}
               />
             )}
@@ -376,6 +384,7 @@ export default function EditPolicyScreen() {
                 title="Contents Cover Amount (£)"
                 value={contentsAmount}
                 placeholder="e.g. 30000"
+                keyboardType='numeric'
                 onChange={setContentsAmount}
               />
             )}
