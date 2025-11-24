@@ -109,34 +109,6 @@ export default function SettingsScreen() {
     )
   }
 
-  const handleClearCloudCache = async () => {
-    Alert.alert(
-      'Clear Cloud Cache',
-      'This will clear the cloud sync cache only. Your local data will remain intact.',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-        {
-          text: 'Clear Cache',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await AsyncStorage.removeItem('@insurance_manager:cloud_data')
-              await AsyncStorage.removeItem('@insurance_manager:cloud_sync_enabled')
-
-              Alert.alert('Success', 'Cloud cache cleared successfully')
-            } catch (error) {
-              console.error('Failed to clear cloud cache:', error)
-              Alert.alert('Error', 'Failed to clear cloud cache')
-            }
-          },
-        },
-      ]
-    )
-  }
-
   const handleExportData = async () => {
     try {
       // Get the current state from Redux store
@@ -342,25 +314,6 @@ export default function SettingsScreen() {
                   color={isSyncing ? (isDark ? '#666666' : '#A0A0A0') : (isDark ? '#957fea' : '#5d43ab')}
                 />
               )}
-            </Pressable>
-
-            <Pressable
-              className="flex-row justify-between items-center px-4 py-3 bg-white dark:bg-surface-dark border-b border-border dark:border-border-dark"
-              onPress={handleClearCloudCache}
-            >
-              <View className="flex-1 mr-4">
-                <Text className="text-base font-semibold text-text dark:text-white">
-                  Clear Cloud Cache
-                </Text>
-                <Text className="text-xs text-text-secondary dark:text-text-secondary-dark mt-0.5">
-                  Reset cloud sync cache (local data kept)
-                </Text>
-              </View>
-              <Ionicons
-                name="refresh-outline"
-                size={20}
-                color={isDark ? '#A0A0A0' : '#666666'}
-              />
             </Pressable>
           </>
         )}
