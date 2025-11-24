@@ -11,7 +11,7 @@ describe('InputText', () => {
     expect(getByText('Amount')).toBeTruthy()
     const input = getByPlaceholderText('Enter amount')
     expect(input.props.value).toBe('123')
-    expect(input.props.keyboardType).toBe('decimal-pad')
+    expect(input.props.keyboardType).toBe('default')
   })
 
   it('calls onChange when text changes', () => {

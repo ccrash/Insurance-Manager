@@ -5,9 +5,10 @@ interface InputTextProps {
     value: string,
     placeholder?: string,
     onChange: (text: string) => void
+    keyboardType?: 'default' | 'email-address' | 'numeric' | 'phone-pad'
 }
 
-export function InputText({ title, value, placeholder, onChange }: InputTextProps) {
+export function InputText({ title, value, placeholder, onChange, keyboardType = 'default' }: InputTextProps) {
     return (
         <View className="mb-5">
             <Text className="font-semibold text-text dark:text-white mb-2">{title}</Text>
@@ -17,7 +18,7 @@ export function InputText({ title, value, placeholder, onChange }: InputTextProp
                 onChangeText={onChange}
                 placeholder={placeholder}
                 placeholderTextColor="#999"
-                keyboardType="decimal-pad"
+                keyboardType={keyboardType}
             />
         </View>
     )
