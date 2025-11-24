@@ -6,6 +6,7 @@ import { useColorScheme } from 'nativewind'
 import { useEffect } from 'react'
 import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native'
 
+import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import { formatLastSyncTime } from '@/helpers/date'
 import { cancelAllNotifications, rescheduleAllNotifications } from '@/helpers/notifications'
 import { syncManager } from '@/helpers/syncManager'
@@ -192,7 +193,8 @@ export default function SettingsScreen() {
   }
 
   return (
-    <ScrollView className="flex-1 bg-background dark:bg-background-dark">
+    <ErrorBoundary>
+      <ScrollView className="flex-1 bg-background dark:bg-background-dark">
       {/* Appearance Section */}
       <View className="mb-6">
         <Text className="px-4 py-2 text-xl font-bold bg-background dark:bg-surface-dark text-text dark:text-white">
@@ -367,6 +369,7 @@ export default function SettingsScreen() {
           <Text className="text-text-secondary dark:text-text-secondary-dark">0.7.8</Text>
         </View>
       </View>
-    </ScrollView>
+      </ScrollView>
+    </ErrorBoundary>
   )
 }

@@ -5,6 +5,7 @@ import { FlatList, Pressable, Text, View } from 'react-native'
 import { PolicyCard } from '@/components/cards/policy'
 import { FilterSortSheet } from '@/components/ui/FilterSortSheet'
 import { IconSymbol } from '@/components/ui/icon-symbol'
+import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import { filterAndSortPolicies } from '@/helpers/policyUtils'
 import { useAppSelector } from '@/store/hooks'
 import { selectAllPolicies } from '@/store/slices/policiesSlice'
@@ -41,62 +42,69 @@ export default function DashboardScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background dark:bg-background-dark">
-      <View className="p-4 pb-2">
-        <View className="flex-row justify-between items-center mb-2">
-          <Text className="text-xl font-bold text-text dark:text-white">
-            {filteredAndSortedPolicies.length} policies
-          </Text>
-          <Pressable
-            onPress={() => setFilterSheetVisible(true)}
-            className="w-10 h-10 rounded-full justify-center items-center"
-          >
-            <IconSymbol size={28} name="line.3.horizontal.decrease.circle.fill" color="#957fea" />
-          </Pressable>
-        </View>
-        <View className="flex-row items-center justify-between">
-          {hasActiveFilters && (
+    <ErrorBoundary>
+      <View className="flex-1 bg-background dark:bg-background-dark">
+        <View className="p-4 pb-2">
+          <View className="flex-row justify-between items-center mb-2">
+            <Text className="text-xl font-bold text-text dark:text-white">
+              {filteredAndSortedPolicies.length} policies
+            </Text>
             <Pressable
-              onPress={() => {
-                setFilter({ type: 'all', status: 'all', searchQuery: '' })
-                setSort({ field: 'endDate', order: 'asc' })
-              }}
-              className="px-3 py-1 bg-primary/10 dark:bg-primary-dark/10 rounded-full"
+              onPress={() => setFilterSheetVisible(true)}
+              className="w-10 h-10 rounded-full justify-center items-center"
             >
-              <Text className="text-xs font-semibold text-primary dark:text-primary-dark">
-                Clear filters
-              </Text>
+              <IconSymbol size={28} name="line.3.horizontal.decrease.circle.fill" color="#957fea" />
             </Pressable>
+          </View>
+          <View className="flex-row items-center justify-between">
+            {hasActiveFilters && (
+              <Pressable
+                onPress={() => {
+                  setFilter({ type: 'all', status: 'all', searchQuery: '' })
+                  setSort({ field: 'endDate', order: 'asc' })
+                }}
+                className="px-3 py-1 bg-primary/10 dark:bg-primary-dark/10 rounded-full"
+              >
+                <Text className="text-xs font-semibold text-primary dark:text-primary-dark">
+                  Clear filters
+                </Text>
+              </Pressable>
+            )}
+          </View>
+          {hasActiveFilters && (
+            <Text className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              Filtered by: {getActiveFilterText()}
+            </Text>
           )}
         </View>
-        {hasActiveFilters && (
-          <Text className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            Filtered by: {getActiveFilterText()}
-          </Text>
-        )}
+
+        <FlatList
+          data={filteredAndSortedPolicies}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{ padding: 16, paddingTop: 8, gap: 12 }}
+          renderItem={({ item }) => <PolicyCard policy={item} />}
+          ListEmptyComponent={<EmptyPolicies/>}
+          removeClippedSubviews={true}
+          maxToRenderPerBatch={10}
+          windowSize={5}
+          initialNumToRender={10}
+          updateCellsBatchingPeriod={50}
+        />
+
+        <Link href="/policy/add" asChild>
+          <Pressable className="absolute bottom-6 right-6 w-14 h-14 rounded-full bg-primary dark:bg-primary-dark justify-center items-center shadow-lg">
+            <Text className="text-white text-3xl font-light -mt-0.5">+</Text>
+          </Pressable>
+        </Link>
+
+        <FilterSortSheet
+          visible={filterSheetVisible}
+          onClose={() => setFilterSheetVisible(false)}
+          onApply={handleApplyFilter}
+          currentFilter={filter}
+          currentSort={sort}
+        />
       </View>
-
-      <FlatList
-        data={filteredAndSortedPolicies}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{ padding: 16, paddingTop: 8, gap: 12 }}
-        renderItem={({ item }) => <PolicyCard policy={item} />}
-        ListEmptyComponent={<EmptyPolicies/>}
-      />
-
-      <Link href="/policy/add" asChild>
-        <Pressable className="absolute bottom-6 right-6 w-14 h-14 rounded-full bg-primary dark:bg-primary-dark justify-center items-center shadow-lg">
-          <Text className="text-white text-3xl font-light -mt-0.5">+</Text>
-        </Pressable>
-      </Link>
-
-      <FilterSortSheet
-        visible={filterSheetVisible}
-        onClose={() => setFilterSheetVisible(false)}
-        onApply={handleApplyFilter}
-        currentFilter={filter}
-        currentSort={sort}
-      />
-    </View>
+    </ErrorBoundary>
   )
 }

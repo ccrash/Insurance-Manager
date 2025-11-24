@@ -24,6 +24,7 @@ import {
 } from '../store/slices/remindersSlice'
 import { selectIsCloudSyncEnabled, setSyncError, setSyncing, setSyncSuccess } from '../store/slices/syncSlice'
 import { cloudAPI, type StoreData } from './api'
+import { cancelScheduledCleanup, schedulePeriodicCleanup, setCleanupStore } from './fileCleanup'
 
 /**
  * Dirty Flag Sync Manager
@@ -34,6 +35,7 @@ class SyncManager {
   private isOnline = true
   private networkCheckInterval: NodeJS.Timeout | null = null
   private syncInterval: NodeJS.Timeout | null = null
+  private cleanupInterval: NodeJS.Timeout | null = null
   private isSyncing = false
   private currentCheckInterval = 1000 // Start with 1 second
   private maxCheckInterval = 30000 // Max 30 seconds
@@ -43,6 +45,7 @@ class SyncManager {
    */
   setStore(storeInstance: Store<RootState>) {
     this.store = storeInstance
+    setCleanupStore(storeInstance)
   }
 
   /**
@@ -57,6 +60,9 @@ class SyncManager {
 
     // Start background sync process
     this.startBackgroundSync()
+
+    // Start periodic file cleanup (runs daily)
+    this.cleanupInterval = schedulePeriodicCleanup(24 * 60 * 60 * 1000) as unknown as NodeJS.Timeout
   }
 
   /**
@@ -119,6 +125,10 @@ class SyncManager {
     if (this.syncInterval) {
       clearInterval(this.syncInterval)
       this.syncInterval = null
+    }
+    if (this.cleanupInterval) {
+      cancelScheduledCleanup(this.cleanupInterval as unknown as ReturnType<typeof setInterval>)
+      this.cleanupInterval = null
     }
   }
 

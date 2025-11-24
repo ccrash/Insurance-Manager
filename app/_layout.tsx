@@ -9,6 +9,7 @@ import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
 import '../global.css'
 
+import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import { syncManager } from '@/helpers/syncManager'
 import { persistor, store } from '@/store'
 import { useAppSelector } from '@/store/hooks'
@@ -80,87 +81,89 @@ function AppContent() {
   }, [])
 
   return (
-    <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
-      <SafeAreaProvider>
-        <Stack
-          screenOptions={{
-            headerStyle: {
-              backgroundColor: isDark ? '#1E1E1E' : '#FFFFFF',
-            },
-            headerTintColor: isDark ? '#FFFFFF' : '#1A1A1A',
-            contentStyle: {
-              backgroundColor: isDark ? '#121212' : '#F8F9FA',
-            },
-          }}
-        >
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="policy/[id]"
-            options={{
-              title: 'Policy Details',
-              headerBackTitle: 'Back',
+    <ErrorBoundary>
+      <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <SafeAreaProvider>
+          <Stack
+            screenOptions={{
+              headerStyle: {
+                backgroundColor: isDark ? '#1E1E1E' : '#FFFFFF',
+              },
+              headerTintColor: isDark ? '#FFFFFF' : '#1A1A1A',
+              contentStyle: {
+                backgroundColor: isDark ? '#121212' : '#F8F9FA',
+              },
             }}
-          />
-          <Stack.Screen
-            name="policy/add"
-            options={{
-              presentation: 'modal',
-              title: 'Add Policy',
-            }}
-          />
-          <Stack.Screen
-            name="policy/edit/[id]"
-            options={{
-              presentation: 'modal',
-              title: 'Edit Policy',
-            }}
-          />
-          <Stack.Screen
-            name="reminder/add"
-            options={{
-              presentation: 'modal',
-              title: 'Add Reminder',
-            }}
-          />
-          <Stack.Screen
-            name="reminder/[id]"
-            options={{
-              title: 'Reminder Details',
-              headerBackTitle: 'Back',
-            }}
-          />
-          <Stack.Screen
-            name="reminder/edit/[id]"
-            options={{
-              presentation: 'modal',
-              title: 'Edit Reminder',
-            }}
-          />
-          <Stack.Screen
-            name="document/add"
-            options={{
-              presentation: 'modal',
-              title: 'Add Document',
-            }}
-          />
-          <Stack.Screen
-            name="document/[id]"
-            options={{
-              title: 'Document Details',
-              headerBackTitle: 'Back',
-            }}
-          />
-          <Stack.Screen
-            name="document/edit/[id]"
-            options={{
-              presentation: 'modal',
-              title: 'Edit Document',
-            }}
-          />
-        </Stack>
-      </SafeAreaProvider>
-    </ThemeProvider>
+          >
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen
+              name="policy/[id]"
+              options={{
+                title: 'Policy Details',
+                headerBackTitle: 'Back',
+              }}
+            />
+            <Stack.Screen
+              name="policy/add"
+              options={{
+                presentation: 'modal',
+                title: 'Add Policy',
+              }}
+            />
+            <Stack.Screen
+              name="policy/edit/[id]"
+              options={{
+                presentation: 'modal',
+                title: 'Edit Policy',
+              }}
+            />
+            <Stack.Screen
+              name="reminder/add"
+              options={{
+                presentation: 'modal',
+                title: 'Add Reminder',
+              }}
+            />
+            <Stack.Screen
+              name="reminder/[id]"
+              options={{
+                title: 'Reminder Details',
+                headerBackTitle: 'Back',
+              }}
+            />
+            <Stack.Screen
+              name="reminder/edit/[id]"
+              options={{
+                presentation: 'modal',
+                title: 'Edit Reminder',
+              }}
+            />
+            <Stack.Screen
+              name="document/add"
+              options={{
+                presentation: 'modal',
+                title: 'Add Document',
+              }}
+            />
+            <Stack.Screen
+              name="document/[id]"
+              options={{
+                title: 'Document Details',
+                headerBackTitle: 'Back',
+              }}
+            />
+            <Stack.Screen
+              name="document/edit/[id]"
+              options={{
+                presentation: 'modal',
+                title: 'Edit Document',
+              }}
+            />
+          </Stack>
+        </SafeAreaProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   )
 }
 

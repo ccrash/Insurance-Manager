@@ -12,6 +12,17 @@ jest.mock('expo-network', () => ({
   getNetworkStateAsync: jest.fn().mockResolvedValue({ isConnected: true })
 }))
 
+// Mock expo-file-system
+jest.mock('expo-file-system', () => ({
+  File: class MockFile {
+    exists = true
+    delete() {}
+    info() {
+      return { size: 0 }
+    }
+  }
+}))
+
 // Mock cloudAPI
 jest.mock('./api', () => ({
   cloudAPI: {
