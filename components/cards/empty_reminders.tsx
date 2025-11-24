@@ -6,10 +6,10 @@ export function EmptyReminders() {
         <View className="flex-1 items-center justify-center p-8 gap-6">
             <View className="items-center gap-2">
                 <Text className="text-2xl font-bold text-text dark:text-white">
-                    No Policies Yet
+                    No Reminder Yet
                 </Text>
                 <Text className="text-base text-gray-600 dark:text-gray-400 text-center">
-                    Start protecting what matters most by adding your first insurance policy
+                    Start protecting what matters most by adding a reminder to your insurance policy
                 </Text>
             </View>
             <Link href="/policy/add" asChild>
@@ -24,7 +24,7 @@ export function EmptyReminders() {
                 <Text className="text-primary font-semibold">Connect your account</Text>
             </Link>
             <Image
-                source={require('@/assets/empty_policy.png')}
+                source={require('@/assets/empty_alerts.png')}
                 className="w-64 h-64"
                 resizeMode="contain"
             />
