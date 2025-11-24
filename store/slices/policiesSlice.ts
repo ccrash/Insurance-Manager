@@ -113,6 +113,16 @@ const policiesSlice = createSlice({
   reducers: {
     clearError: (state) => {
       state.error = null
+      state.status = 'idle'
+    },
+    setBulkPolicies: (state, action) => {
+      state.byId = {}
+      state.allIds = []
+      action.payload.forEach((policy: InsurancePolicy) => {
+        state.byId[policy.id] = policy
+        state.allIds.push(policy.id)
+      })
+      state.status = 'succeeded'
     },
     markPolicySynced: (state, action) => {
       const policyId = action.payload
@@ -207,7 +217,7 @@ const policiesSlice = createSlice({
   },
 })
 
-export const { clearError, markPolicySynced, markPolicySyncError, removePolicyAfterSync } = policiesSlice.actions
+export const { clearError, setBulkPolicies, markPolicySynced, markPolicySyncError, removePolicyAfterSync } = policiesSlice.actions
 
 // Selectors
 const selectPoliciesState = (state: RootState) => state.policies

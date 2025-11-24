@@ -1,5 +1,5 @@
-import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
 import type { RootState } from '../index'
 
 export interface SyncState {
@@ -24,7 +24,7 @@ export const loadSyncSettings = createAsyncThunk('sync/loadSettings', async () =
     const enabled = await AsyncStorage.getItem(STORAGE_KEY)
     return enabled === 'true'
   } catch (error) {
-    console.error('Failed to load sync settings:', error)
+    console.log('Failed to load sync settings:', error)
     return false
   }
 })
@@ -35,7 +35,7 @@ export const toggleCloudSync = createAsyncThunk('sync/toggle', async (enabled: b
     await AsyncStorage.setItem(STORAGE_KEY, enabled.toString())
     return enabled
   } catch (error) {
-    console.error('Failed to save sync setting:', error)
+    console.log('Failed to save sync setting:', error)
     throw error
   }
 })

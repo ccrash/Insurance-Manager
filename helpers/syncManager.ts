@@ -1,23 +1,26 @@
-import * as Network from 'expo-network'
 import type { Store } from '@reduxjs/toolkit'
+import * as Network from 'expo-network'
 import type { RootState } from '../store'
 import {
   markDocumentSynced,
   markDocumentSyncError,
   removeDocumentAfterSync,
-  selectPendingSyncDocuments
+  selectPendingSyncDocuments,
+  setBulkDocuments
 } from '../store/slices/documentsSlice'
 import {
   markPolicySynced,
   markPolicySyncError,
   removePolicyAfterSync,
-  selectPendingSyncPolicies
+  selectPendingSyncPolicies,
+  setBulkPolicies
 } from '../store/slices/policiesSlice'
 import {
   markReminderSynced,
   markReminderSyncError,
   removeReminderAfterSync,
-  selectPendingSyncReminders
+  selectPendingSyncReminders,
+  setBulkReminders
 } from '../store/slices/remindersSlice'
 import { selectIsCloudSyncEnabled, setSyncError, setSyncing, setSyncSuccess } from '../store/slices/syncSlice'
 import { cloudAPI, type StoreData } from './api'
@@ -89,7 +92,7 @@ class SyncManager {
         this.syncPendingItems()
       }
     } catch (error) {
-      console.error('Failed to check network state:', error)
+      console.log('Failed to check network state:', error)
     }
   }
 
@@ -167,7 +170,7 @@ class SyncManager {
 
       console.log('Sync completed')
     } catch (error) {
-      console.error('Sync error:', error)
+      console.log('Sync error:', error)
     } finally {
       this.isSyncing = false
     }
@@ -196,7 +199,7 @@ class SyncManager {
         }
       }
     } catch (error) {
-      console.error(`Failed to sync policy ${policy.id}:`, error)
+      console.log(`Failed to sync policy ${policy.id}:`, error)
       this.store.dispatch(markPolicySyncError(policy.id))
     }
   }
@@ -224,7 +227,7 @@ class SyncManager {
         }
       }
     } catch (error) {
-      console.error(`Failed to sync reminder ${reminder.id}:`, error)
+      console.log(`Failed to sync reminder ${reminder.id}:`, error)
       this.store.dispatch(markReminderSyncError(reminder.id))
     }
   }
@@ -252,7 +255,7 @@ class SyncManager {
         }
       }
     } catch (error) {
-      console.error(`Failed to sync document ${document.id}:`, error)
+      console.log(`Failed to sync document ${document.id}:`, error)
       this.store.dispatch(markDocumentSyncError(document.id))
     }
   }
@@ -304,7 +307,13 @@ class SyncManager {
       // 3. Merge local with cloud (local wins for conflicts)
       const mergedData = this.mergeData(localData, cloudData)
 
-      // 4. Upload merged data back to cloud
+      // 4. Set merged data in store
+      console.log('Setting merged data in store...')
+      this.store.dispatch(setBulkPolicies(mergedData.policies))
+      this.store.dispatch(setBulkDocuments(mergedData.documents))
+      this.store.dispatch(setBulkReminders(mergedData.reminders))
+
+      // 5. Upload merged data back to cloud
       const uploadResponse = await cloudAPI.upload(mergedData)
 
       if (!uploadResponse.success) {
@@ -317,7 +326,7 @@ class SyncManager {
       return { success: true }
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : 'Initial sync failed'
-      console.error('Initial sync error:', errorMsg)
+      console.log('Initial sync error:', errorMsg)
       this.store.dispatch(setSyncError(errorMsg))
 
       return { success: false, error: errorMsg }
@@ -453,7 +462,7 @@ class SyncManager {
       return { success: true }
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : 'Manual sync failed'
-      console.error('Manual sync error:', errorMsg)
+      console.log('Manual sync error:', errorMsg)
       this.store.dispatch(setSyncError(errorMsg))
 
       return { success: false, error: errorMsg }
@@ -469,7 +478,8 @@ class SyncManager {
     const state = this.store.getState()
     const pendingPolicies = selectPendingSyncPolicies(state)
     const pendingReminders = selectPendingSyncReminders(state)
-    return pendingPolicies.length + pendingReminders.length
+    const pendingDocuments = selectPendingSyncDocuments(state)
+    return pendingPolicies.length + pendingReminders.length + pendingDocuments.length
   }
 }
 

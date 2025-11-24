@@ -117,6 +117,16 @@ const documentsSlice = createSlice({
   reducers: {
     clearError: (state) => {
       state.error = null
+      state.status = 'idle'
+    },
+    setBulkDocuments: (state, action) => {
+      state.byId = {}
+      state.allIds = []
+      action.payload.forEach((document: Document) => {
+        state.byId[document.id] = document
+        state.allIds.push(document.id)
+      })
+      state.status = 'succeeded'
     },
     markDocumentSynced: (state, action) => {
       const documentId = action.payload
@@ -211,7 +221,7 @@ const documentsSlice = createSlice({
   },
 })
 
-export const { clearError, markDocumentSynced, markDocumentSyncError, removeDocumentAfterSync } = documentsSlice.actions
+export const { clearError, setBulkDocuments, markDocumentSynced, markDocumentSyncError, removeDocumentAfterSync } = documentsSlice.actions
 
 // Selectors
 const selectDocumentsState = (state: RootState) => state.documents

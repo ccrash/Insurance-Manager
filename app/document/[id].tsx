@@ -48,7 +48,7 @@ export default function DocumentDetailsScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background dark:bg-background-dark">
+    <View className="flex-1 bg-background dark:bg-background-dark pb-8">
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         {/* Document Image */}
         <View className="mb-6">

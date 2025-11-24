@@ -11,7 +11,7 @@ interface PolicyCardProps {
 export function PolicyCard({ policy }: PolicyCardProps) {
   return (
     <Link href={`/policy/${policy.id}`} asChild>
-      <Pressable className="bg-white dark:bg-surface-dark rounded-xl p-4">
+      <Pressable className="bg-white dark:bg-surface-dark rounded-xl p-4 border-border dark:border-border-dark shadow-sm">
         <View className="flex-row justify-between items-center mb-1">
           <Text className="text-base font-semibold text-text dark:text-white">
             {policy.provider}

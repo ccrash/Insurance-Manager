@@ -135,6 +135,16 @@ const remindersSlice = createSlice({
   reducers: {
     clearError: (state) => {
       state.error = null
+      state.status = 'idle'
+    },
+    setBulkReminders: (state, action) => {
+      state.byId = {}
+      state.allIds = []
+      action.payload.forEach((reminder: Reminder) => {
+        state.byId[reminder.id] = reminder
+        state.allIds.push(reminder.id)
+      })
+      state.status = 'succeeded'
     },
     markReminderSynced: (state, action) => {
       const reminderId = action.payload
@@ -227,16 +237,25 @@ const remindersSlice = createSlice({
         state.error = action.payload as string
       })
       // Toggle reminder
+      .addCase(toggleReminder.pending, (state) => {
+        state.status = 'loading'
+        state.error = null
+      })
       .addCase(toggleReminder.fulfilled, (state, action) => {
         const reminder = action.payload
         state.byId[reminder.id] = reminder
+        state.status = 'succeeded'
         // Trigger sync automatically
         syncManager.markForSync()
+      })
+      .addCase(toggleReminder.rejected, (state, action) => {
+        state.status = 'failed'
+        state.error = action.payload as string
       })
   },
 })
 
-export const { clearError, markReminderSynced, markReminderSyncError, removeReminderAfterSync } = remindersSlice.actions
+export const { clearError, setBulkReminders, markReminderSynced, markReminderSyncError, removeReminderAfterSync } = remindersSlice.actions
 
 // Selectors
 const selectRemindersState = (state: RootState) => state.reminders

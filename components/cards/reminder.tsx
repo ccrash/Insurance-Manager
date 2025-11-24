@@ -27,7 +27,7 @@ export function ReminderCard({ reminder, policy }: ReminderCardProps) {
 
   return (
     <Link href={`/reminder/${reminder.id}`} asChild>
-    <Pressable className="bg-white dark:bg-surface-dark rounded-xl p-4 shadow-md">
+    <Pressable className="bg-white dark:bg-surface-dark rounded-xl p-4 border-border dark:border-border-dark shadow-sm">
       <View className="flex-row justify-between items-center mb-1">
         <Text className="text-base font-semibold text-text dark:text-white">
           {reminder.title}

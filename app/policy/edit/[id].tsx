@@ -41,7 +41,7 @@ export default function EditPolicyScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background dark:bg-background-dark">
+    <View className="flex-1 bg-background dark:bg-background-dark pb-8">
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         {/* Insurance Type */}
         <View className="mb-5">

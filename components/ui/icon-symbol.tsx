@@ -22,6 +22,8 @@ const MAPPING = {
   'shield.fill': 'security',
   'bell.fill': 'notifications',
   'gearshape.fill': 'settings',
+  'line.3.horizontal.decrease.circle.fill': 'filter',
+
 } as IconMapping
 
 /**

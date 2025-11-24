@@ -164,7 +164,7 @@ export default function EditDocumentScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background dark:bg-background-dark">
+    <View className="flex-1 bg-background dark:bg-background-dark pb-8">
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         {/* Document Name */}
         <View className="mb-5">

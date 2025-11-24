@@ -4,9 +4,9 @@
       "id": "pol_001",
       "type": "car",
       "provider": "Admiral",
-      "policyNumber": "ADM-2024-78234",
-      "startDate": "2024-03-15",
-      "endDate": "2025-03-14",
+      "policyNumber": "ADM-2025-78234",
+      "startDate": "2025-12-15",
+      "endDate": "2026-12-14",
       "premium": 542.50,
       "coverage": {
         "type": "comprehensive",
@@ -17,15 +17,17 @@
         "vehicleValue": 18500
       },
       "documents": ["doc_001", "doc_002"],
-      "reminders": ["rem_001", "rem_002"]
+      "reminders": ["rem_001", "rem_002"],
+      "syncStatus": "synced",
+      "lastModified": "2025-12-15T10:30:00Z"
     },
     {
       "id": "pol_002",
       "type": "house",
       "provider": "Aviva",
       "policyNumber": "AV-HM-445566",
-      "startDate": "2024-06-01",
-      "endDate": "2025-05-31",
+      "startDate": "2025-12-01",
+      "endDate": "2025-12-31",
       "premium": 387.20,
       "coverage": {
         "type": "buildings_and_contents",
@@ -36,7 +38,9 @@
         "propertyType": "semi_detached"
       },
       "documents": ["doc_003"],
-      "reminders": ["rem_003"]
+      "reminders": ["rem_003"],
+      "syncStatus": "synced",
+      "lastModified": "2025-12-01T09:00:00Z"
     }
   ],
   "documents": [
@@ -48,7 +52,9 @@
       "uri": "",
       "mimeType": "application/pdf",
       "size": 245000,
-      "uploadedAt": "2024-03-15T10:30:00Z"
+      "uploadedAt": "2025-12-15T10:30:00Z",
+      "syncStatus": "synced",
+      "lastModified": "2025-12-15T10:30:00Z"
     },
     {
       "id": "doc_002",
@@ -58,7 +64,9 @@
       "uri": "",
       "mimeType": "image/jpeg",
       "size": 1250000,
-      "uploadedAt": "2024-03-16T14:22:00Z"
+      "uploadedAt": "2025-12-16T14:22:00Z",
+      "syncStatus": "synced",
+      "lastModified": "2025-12-16T14:22:00Z"
     }
   ],
   "reminders": [
@@ -67,30 +75,36 @@
       "policyId": "pol_001",
       "title": "Policy Renewal",
       "type": "renewal",
-      "date": "2025-02-14",
+      "date": "2025-12-14",
       "note": "Compare quotes before renewal",
       "isEnabled": true,
-      "createdAt": "2024-03-15T10:30:00Z"
+      "createdAt": "2025-12-15T10:30:00Z",
+      "syncStatus": "synced",
+      "lastModified": "2025-12-15T10:30:00Z"
     },
     {
       "id": "rem_002",
       "policyId": "pol_001",
       "title": "MOT Due",
       "type": "mot",
-      "date": "2025-01-20",
+      "date": "2025-12-20",
       "note": "Book at local garage",
       "isEnabled": true,
-      "createdAt": "2024-03-15T10:35:00Z"
+      "createdAt": "2025-12-15T10:35:00Z",
+      "syncStatus": "synced",
+      "lastModified": "2025-12-15T10:35:00Z"
     },
     {
       "id": "rem_003",
       "policyId": "pol_002",
       "title": "Home Insurance Renewal",
       "type": "renewal",
-      "date": "2025-05-01",
+      "date": "2025-12-01",
       "note": "Check buildings sum insured",
       "isEnabled": true,
-      "createdAt": "2024-06-01T09:20:00Z"
+      "createdAt": "2025-12-01T09:20:00Z",
+      "syncStatus": "synced",
+      "lastModified": "2025-12-01T09:20:00Z"
     }
   ]
 }

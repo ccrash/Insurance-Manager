@@ -28,7 +28,7 @@ export default function PolicyDetailsScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background dark:bg-background-dark">
+    <View className="flex-1 bg-background dark:bg-background-dark pb-8">
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         {/* Header */}
         <View className="items-center mb-6">
