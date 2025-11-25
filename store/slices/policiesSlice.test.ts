@@ -19,13 +19,13 @@ import reducer, {
   updatePolicy
 } from './policiesSlice'
 
-jest.mock('@/helpers/syncManager', () => ({
+jest.mock('@/helpers/sync', () => ({
   syncManager: {
     markForSync: jest.fn()
   }
 }))
 
-const { syncManager } = require('@/helpers/syncManager')
+const { syncManager } = require('@/helpers/sync')
 
 const basePolicy = (overrides: Partial<InsurancePolicy> = {}): InsurancePolicy => ({
   id: overrides.id ?? 'pol-1',

@@ -2,7 +2,7 @@ import { CreateDocumentDTO, Document } from '@/types'
 import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit'
 import { PURGE } from 'redux-persist'
 import type { RootState } from '../index'
-import { syncManager } from '@/helpers/syncManager'
+import { syncManager } from '@/helpers/sync'
 
 interface DocumentsState {
   byId: Record<string, Document>

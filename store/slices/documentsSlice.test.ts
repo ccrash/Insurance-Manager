@@ -16,13 +16,13 @@ import reducer, {
   updateDocument
 } from './documentsSlice'
 
-jest.mock('@/helpers/syncManager', () => ({
+jest.mock('@/helpers/sync', () => ({
   syncManager: {
     markForSync: jest.fn()
   }
 }))
 
-const { syncManager } = require('@/helpers/syncManager')
+const { syncManager } = require('@/helpers/sync')
 
 const baseDocument = (overrides: Partial<Document> = {}): Document => ({
   id: overrides.id ?? 'doc-1',

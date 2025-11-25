@@ -9,7 +9,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, View } f
 import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import { formatLastSyncTime } from '@/helpers/date'
 import { cancelAllNotifications, rescheduleAllNotifications } from '@/helpers/notifications'
-import { syncManager } from '@/helpers/syncManager'
+import { syncManager } from '@/helpers/sync'
 import { persistor, store, type RootState } from '@/store'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import {

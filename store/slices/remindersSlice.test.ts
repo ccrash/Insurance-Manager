@@ -21,13 +21,13 @@ import reducer, {
   updateReminder
 } from './remindersSlice'
 
-jest.mock('@/helpers/syncManager', () => ({
+jest.mock('@/helpers/sync', () => ({
   syncManager: {
     markForSync: jest.fn()
   }
 }))
 
-const { syncManager } = require('@/helpers/syncManager')
+const { syncManager } = require('@/helpers/sync')
 
 const baseReminder = (overrides: Partial<Reminder> = {}): Reminder => ({
   id: overrides.id ?? 'rem-1',

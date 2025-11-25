@@ -10,7 +10,7 @@ import { PersistGate } from 'redux-persist/integration/react'
 import '../global.css'
 
 import ErrorBoundary from '@/components/ui/ErrorBoundary'
-import { syncManager } from '@/helpers/syncManager'
+import { syncManager } from '@/helpers/sync'
 import { persistor, store } from '@/store'
 import { useAppSelector } from '@/store/hooks'
 import { selectColorScheme } from '@/store/slices/uiSlice'

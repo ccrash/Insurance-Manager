@@ -2,7 +2,7 @@ import { CreateReminderDTO, Reminder, UpdateReminderDTO } from '@/types'
 import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit'
 import type { RootState } from '../index'
 
-import { syncManager } from '@/helpers/syncManager'
+import { syncManager } from '@/helpers/sync'
 import { PURGE } from 'redux-persist'
 
 interface RemindersState {

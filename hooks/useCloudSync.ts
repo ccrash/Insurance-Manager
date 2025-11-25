@@ -1,4 +1,4 @@
-import { syncManager } from '@/helpers/syncManager'
+import { syncManager } from '@/helpers/sync'
 import { useAppSelector } from '@/store/hooks'
 import { selectIsCloudSyncEnabled, selectIsSyncing, selectLastSyncTime, selectSyncError } from '@/store/slices/syncSlice'
 

@@ -6,7 +6,7 @@ import policiesReducer from './slices/policiesSlice'
 import remindersReducer from './slices/remindersSlice'
 import syncReducer from './slices/syncSlice'
 import uiReducer from './slices/uiSlice'
-import { syncManager } from '../helpers/syncManager'
+import { syncManager } from '../helpers/sync'
 
 // Persist configuration
 const persistConfig = {
