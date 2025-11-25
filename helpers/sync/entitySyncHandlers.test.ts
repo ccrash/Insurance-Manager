@@ -16,7 +16,7 @@ import {
   removeDocumentAfterSync,
 } from '../../store/slices/documentsSlice'
 
-jest.mock('@/helpers/sync', () => ({
+jest.mock('@/helpers/sync/SyncManager', () => ({
   syncManager: {
     markForSync: jest.fn(),
     setStore: jest.fn(),

@@ -3,7 +3,7 @@ import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit'
 import { PURGE } from 'redux-persist'
 import type { RootState } from '../index'
 
-import { syncManager } from '@/helpers/sync'
+import { syncManager } from '@/helpers/sync/SyncManager'
 
 interface PoliciesState {
   byId: Record<string, InsurancePolicy>

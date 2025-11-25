@@ -1,19 +1,24 @@
 import type { Store } from '@reduxjs/toolkit'
 import type { RootState } from '../../store'
-import {
-  selectPendingSyncDocuments
-} from '../../store/slices/documentsSlice'
-import {
-  selectPendingSyncPolicies
-} from '../../store/slices/policiesSlice'
-import {
-  selectPendingSyncReminders
-} from '../../store/slices/remindersSlice'
 import { selectIsCloudSyncEnabled } from '../../store/slices/syncSlice'
 import { syncDocument, syncPolicy, syncReminder } from './entitySyncHandlers'
 import { NetworkMonitor } from './networkMonitor'
-import { initialSync, manualSync } from './syncOperations'
 import { cancelScheduledCleanup, schedulePeriodicCleanup, setCleanupStore } from './fileCleanup'
+
+const selectPendingSyncPolicies = (state: RootState) =>
+  state.policies.allIds
+    .map(id => state.policies.byId[id])
+    .filter(policy => policy && policy.syncStatus === 'pending')
+
+const selectPendingSyncReminders = (state: RootState) =>
+  state.reminders.allIds
+    .map(id => state.reminders.byId[id])
+    .filter(reminder => reminder && reminder.syncStatus === 'pending')
+
+const selectPendingSyncDocuments = (state: RootState) =>
+  state.documents.allIds
+    .map(id => state.documents.byId[id])
+    .filter(document => document && document.syncStatus === 'pending')
 
 /**
  * Dirty Flag Sync Manager
@@ -154,6 +159,7 @@ class SyncManager {
       return { success: false, error: 'Store not initialized' }
     }
 
+    const { initialSync } = await import('./syncOperations')
     return initialSync(this.store)
   }
 
@@ -165,6 +171,7 @@ class SyncManager {
       return { success: false, error: 'Store not initialized' }
     }
 
+    const { manualSync } = await import('./syncOperations')
     return manualSync(this.store, () => this.syncPendingItems())
   }
 
