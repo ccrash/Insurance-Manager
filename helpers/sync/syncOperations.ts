@@ -1,14 +1,8 @@
 import type { Store } from '@reduxjs/toolkit'
 import type { RootState } from '../../store'
-import {
-  setBulkDocuments
-} from '../../store/slices/documentsSlice'
-import {
-  setBulkPolicies
-} from '../../store/slices/policiesSlice'
-import {
-  setBulkReminders
-} from '../../store/slices/remindersSlice'
+import { setBulkDocuments } from '../../store/slices/documentsSlice'
+import { setBulkPolicies } from '../../store/slices/policiesSlice'
+import { setBulkReminders } from '../../store/slices/remindersSlice'
 import { selectIsCloudSyncEnabled, setSyncError, setSyncing, setSyncSuccess } from '../../store/slices/syncSlice'
 import { cloudAPI } from '../api'
 import { getLocalStoreData, mergeData } from './dataMerger'
