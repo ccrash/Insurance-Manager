@@ -2,6 +2,8 @@
 
 A modern, cross-platform mobile application built with React Native and Expo for managing insurance policies, documents, and reminders with offline-first capabilities.
 
+![plot](./assets/screenshots/demo.gif)
+
 ## Features
 
 ### Policy Management
