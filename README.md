@@ -122,3 +122,10 @@ The app requires the following permissions:
 ## License
 
 Private project - Davide Melis - All rights reserved
+
+## License
+
+This project is licensed under a custom non-commercial license.
+
+❗ Commercial use is prohibited  
+❗ Use in AI/ML systems is strictly prohibited without permission
